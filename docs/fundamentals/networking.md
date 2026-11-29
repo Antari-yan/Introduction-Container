@@ -2,11 +2,12 @@
 Containers are isolated not only in terms of filesystem and processes, but also in terms of networking.  
 By default, each container runs in its own network namespace.
 
-Additionally container are also capable for outbound communication (e.g. access the internet).  
-That is because the container runtime (Podman/Docker) sets up NAT (Network Address Translation) rules using `iptables`/ `nftables`:
+Additionally containers are also capable of outbound communication (e.g. access the internet).  
+That is because the container runtime (Podman/Docker) sets up NAT (Network Address Translation) rules using `iptables`/`nftables`:
   - Containers get an IP from the internal bridge network.
   - Outgoing packets are masqueraded as if they came from the host's IP.
   - Replies from the internet are routed back to the container.
+
 Analogy: It's similar to how multiple devices share one home router IP:
   - Containers = PCs/laptops/phones in a home network
   - Docker bridge = home Wi-Fi router
@@ -16,7 +17,7 @@ The default IP Address Ranges used to provide internal IPs to the containers are
   - Podman: `10.88.0.0/16`
   - Docker: `172.17.0.0/16`
 
-To make communication with container from the host possible, it is required to expose/map the desired ports in a container to ports on the host system.  
+To make communication with containers from the host possible, it is required to expose/map the desired ports in a container to ports on the host system.  
 For that the option `-p <host-port>:<container-port>` or `--publish <host-port>:<container-port>` can be used
 (this option can be used any number of times, as long as `<host-port>` is always different).  
 After making container ports available on the host, the host ports can be made accessible from beyond the host,
@@ -39,20 +40,20 @@ by adding corresponding rules on the firewall/router.
 > [!IMPORTANT]  
 > If the IP Address Range of the container runtime overlaps with e.g. the company IP Address Range,
 > it is possible to encounter unexpected networking issues.  
-> Therefore sometimes it is needed to overwrite the default IP Address Pool.  
-> For docker this can be done in the [daemon configuration](https://docs.docker.com/reference/cli/dockerd/#daemon-configuration-file).
-> For podman it can be defined in [/etc/cni/net.d/](https://github.com/containers/common/blob/main/docs/containers.conf.5.md#network-table)
+> Therefore sometimes it is needed to override the default IP Address Pool.  
+> For docker this can be done in the [daemon configuration](https://docs.docker.com/reference/cli/dockerd/#daemon-configuration-file).  
+> For podman it can be defined with `default_subnet_pools` in the [`[network]` table of `containers.conf`](https://github.com/containers/common/blob/main/docs/containers.conf.5.md#network-table).
 
 Docker and Podman provide different networking modes that determine how containers communicate with each other and with the outside world.  
 With `--network host` the network of the host system is used directly and with `--network none` networking can be completely disabled, but both of these options are rarely used.  
-Additionally container can be in multiple networks.
+Additionally containers can be in multiple networks.
 
 
 ## Default Bridge Network
 - In podman the default bridge network needs to be attached explicitly with `--network podman`.
 - In docker when you run a container without specifying a network, it's attached to the default bridge network.
   - It can also be added manually with `--network bridge`.
-- All container on this bridge can talk to each other using their private IP addresses.
+- All containers on this bridge can talk to each other using their private IP addresses.
 - To expose services to the host, port mapping needs to be used.
 
 Start a webserver:
@@ -77,7 +78,7 @@ docker container run -it --rm busybox wget -qO- http://${WEBSERVER_IP}
 ```
 
 > [!IMPORTANT]  
-> While the default bridge allows connectivity, it also allows any container to directly communicate with each other.  
+> While the default bridge allows connectivity, it also allows all containers to communicate directly with each other.  
 > This can introduce potential security issues.  
 
 
@@ -121,7 +122,7 @@ $CR network rm mynet
 ```
 
 > [!NOTE]  
->  capabilities are explained in detail in the [Limit capabilities](../compose-files/recommendations.md#limit-capabilities) section.
+> Capabilities are explained in detail in the [Limit capabilities](../compose-files/recommendations.md#limit-capabilities) section.
 
 > [!IMPORTANT]  
 > Only when using a custom network will a container receive a DNS name.  
@@ -129,14 +130,14 @@ $CR network rm mynet
 > This can especially lead to issues when running multiple instances of a container,
 > which is relevant for deployments with `compose files`.  
 > Therefore it is advised to either use a different hostname from the deployment name.  
-> most of the time the hostname isn't needed, so not explicitly setting it is better.  
-> Checkout the [Docker Swarm DNS](../docker-swarm/docker-swarm-networking.md#overlay-vs-bridge-network) example for more details.
+> Most of the time the hostname isn't needed, so not explicitly setting it is better.  
+> Check out the [Docker Swarm DNS](../docker-swarm/docker-swarm-networking.md#overlay-vs-bridge-network) example for more details.
 
 > [!IMPORTANT]  
-> For podman version 3.4.4 which contains a bug for the network CNI plugin:  
+> Podman version 3.4.4 contains a bug for the network CNI plugin:  
 > https://bugs.launchpad.net/ubuntu/+source/libpod/+bug/2024394  
 > A workaround is to change the `cniVersion` for a network from `1.0.0` to `0.4.0`  
-> The network config can be found in `~/.config/cni/net.d/<networkname>.conflist`
+> The network config can be found in `~/.config/cni/net.d/<networkname>.conflist`  
 > Upgrading podman is possible but a bit tricky: https://github.com/containers/podman/discussions/25582
 
 > [!NOTE]  

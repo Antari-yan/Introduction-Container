@@ -1,6 +1,6 @@
 # Networking
 By default, even if no network is explicitly defined,
-a compose deplyoment will create a custom network and adds all services to it that doen't have a network defined.  
+a compose deployment will create a custom network and add all services to it that don't have a network defined.  
 Because of this the DNS name resolution by service name is always available and should be used when communicating between services.
 
 Start the networking example deployment:
@@ -14,7 +14,7 @@ Connect to the container by service name:
 $CR container run --rm --net=container:$($CR container ls --filter name=webserver-1 --quiet) busybox nslookup webserver-1
 ```
 
-Start the networking example deployment:
+Stop the networking example deployment:
 ```sh
 $CR compose -f compose-files/docker-compose.networking.yml down
 ```
@@ -24,14 +24,14 @@ $CR compose -f compose-files/docker-compose.networking.yml down
 > This can especially lead to issues when running multiple instances of a container using `replicas`.  
 > Therefore it is advised to either use a different hostname from the service name.  
 > Most of the time the hostname isn't needed, so not explicitly setting it is better.  
-> Checkout the [Docker Swarm DNS](../docker-swarm/docker-swarm-networking.md#overlay-vs-bridge-network) example for more details.
+> Check out the [Docker Swarm DNS](../docker-swarm/docker-swarm-networking.md#overlay-vs-bridge-network) example for more details.
 
 
 ## Injecting dynamic config files via environment variables
 Some containers expect a config file.  
-Usually the correct approach is to use a volume or add the config to the container durin built time,
-but sometimes the config file needed is exceptionally small that wouldn't be worth the effort.
-A possible solution is to add the config file as environment variable and writing it too a file before relevant start command:
+Usually the correct approach is to use a volume or add the config to the container during build time,
+but sometimes the config file needed is so small that it wouldn't be worth the effort.
+A possible solution is to add the config file as environment variable and writing it to a file before the relevant start command:
 ```yaml
 # In a compose file
 services:

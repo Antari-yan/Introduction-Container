@@ -17,7 +17,7 @@ metadata:
   name: example-web-app-pod-reader
   namespace: example-web-app
 rules:
-  - apiGroups: [""]
+  - apiGroups: [""]   # "" = core API group (e.g. pods, services, configmaps)
     resources: ["pods"]
     verbs: ["get", "list"]
 

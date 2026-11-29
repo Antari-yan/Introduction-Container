@@ -31,9 +31,9 @@ Afterwards the output will show the result of both and the difference in time.
 > `exec -e OMP_NUM_THREADS=...` to change the number of threads.
 
 > [!NOTE]  
-> In the compose file each replica has a resource limit defined to a total of `~1 CPU Cores` and `~384 MB RAM`.  
+> In the compose file each replica has a resource limit defined to a total of `~1 CPU Core` and `~384 MB RAM`.  
 > This is to simulate multiple nodes, while preventing the replicas from fighting each other over resources on the host.  
-> Reduce them if the host has less resources available.
+> Reduce them if the host has fewer resources available.
 
 Stop the deployment:
 ```sh
@@ -50,6 +50,10 @@ docker stack rm example-parallel-computing
 
 
 ## Kubernetes
+> [!NOTE]  
+> This uses the `k3d` cluster from the [Kubernetes](../kubernetes/setup-k3d.md) section.  
+> If it was already removed in [Cleanup](../kubernetes/cleanup.md), create it again.
+
 On Kubernetes the [Kubeflow MPI Operator](https://github.com/kubeflow/mpi-operator)
 provides a simple and easy to use solution for running MPI jobs through `MPIJob` objects which:
 - Creates the launcher and worker pods
@@ -93,7 +97,7 @@ The provided deployment examples use CPU acceleration.
 GPU acceleration can be used by:
 - Enabling the corresponding lines in the deployment files
 - Adding GPU support in the images (e.g. installing and enabling CUDA requirements)
-- Using the corresponding pragma in the Code.  
+- Using the corresponding pragma in the code.
 
 ### Cluster setup
 Make the cluster GPU aware by deploying the corresponding GPU Operator:
@@ -122,19 +126,19 @@ FROM rancher/k3s:${K3S_TAG} AS k3s
 FROM nvcr.io/nvidia/cuda:${CUDA_TAG}
 
 # NVIDIA container toolkit, then point containerd at the nvidia runtime.
-RUN apt update && apt install -y --no-install-recommends curl gnupg ca-certificates \
+RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-certificates \
     && curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
          | gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
     && curl -sL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
          | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' \
          > /etc/apt/sources.list.d/nvidia-container-toolkit.list \
-    && apt update && apt install -y --no-install-recommends nvidia-container-toolkit \
+    && apt-get update && apt-get install -y --no-install-recommends nvidia-container-toolkit \
     && nvidia-ctk runtime configure --runtime=containerd \
     && rm -rf /var/lib/apt/lists/*
- 
-COPY --from=k3s / / --exclude=/bin
+
+COPY --exclude=/bin --from=k3s / /
 COPY --from=k3s /bin /bin
- 
+
 VOLUME /var/lib/kubelet
 VOLUME /var/lib/rancher/k3s
 VOLUME /var/lib/cni
@@ -144,7 +148,7 @@ ENTRYPOINT ["/bin/k3s"]
 CMD ["agent"]
 ```
 ```sh
-sudo apt install nvidia-container-toolkit
+sudo apt-get install -y nvidia-container-toolkit
 docker build -t k3s-cuda .
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
@@ -155,7 +159,7 @@ helm install gpu-operator nvidia/gpu-operator -n gpu-operator --create-namespace
 ```
 
 ### Application deployment
-Next adjust the Code `pragma` to use the desired CUDA (NVIDIA) or HIP (AMD) kernel and
+Next adjust the code `pragma` to use the desired CUDA (NVIDIA) or HIP (AMD) kernel and
 use a compatible compiler like `clang`:
 ```sh
 # NVIDIA (CUDA toolkit present in the build stage)

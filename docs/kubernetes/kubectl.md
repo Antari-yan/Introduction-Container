@@ -1,7 +1,7 @@
 # kubectl
-[kubectl](https://github.com/kubernetes/kubectl) is the most commonly used CLI tool for interacting with kubernetes cluster (comparable the `podman` and `docker` CLIs):
+[kubectl](https://github.com/kubernetes/kubectl) is the most commonly used CLI tool for interacting with Kubernetes clusters (comparable to the `podman` and `docker` CLIs):
 ```sh
-# Ensure the installed kubectl version is compatible with the used kubernetes versionb
+# Ensure the installed kubectl version is compatible with the used Kubernetes version
 curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
 sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 
@@ -32,5 +32,5 @@ kubectl get pods -o yaml          # full object as YAML
 kubectl get all                   # all common objects in the namespace
 kubectl get pods --watch          # stream changes
 kubectl get pods -A               # All pods in all namespaces
-kubectl get pods -n <namespace>   # All pods in a specific namespaces
+kubectl get pods -n <namespace>   # All pods in a specific namespace
 ```

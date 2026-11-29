@@ -1,10 +1,10 @@
 # Sharing namespaces between containers
 Sometimes it is needed for two containers to communicate with each other directly using the same network namespace,
-instead of using a virtual network ot other types of namespaces.  
+instead of using a virtual network or other types of namespaces.  
 This is also known as running a `sidecar`, which can be useful for monitoring or configuring another container.  
-Or e.g. for debugging purpose to inspect network traffic with tools like [netshoot](https://github.com/nicolaka/netshoot).
+Or e.g. for debugging purposes to inspect network traffic with tools like [netshoot](https://github.com/nicolaka/netshoot).
 
-Basically, `pods` use the concept of behind `sidecars` to group multiple containers together into a single manageable unit.
+Basically, `pods` use the concept behind `sidecars` to group multiple containers together into a single manageable unit.
 
 ```sh
 # Start nginx
@@ -29,5 +29,6 @@ Additionally there is the `--ipc` option to share inter-process communication li
 >   - With shared processes the `sidecar` can list, kill and trace processes in the main container
 >   - With shared network the `sidecar` can trace network communication in the main container
 >   - With shared volumes the `sidecar` can manipulate mounted data used in the main container
+>
 > Which is why it is important to not add files, networks, etc. to a container that doesn't need them.  
-> Or to at least add them with reduced permissions, like readonly mounts
+> Or to at least add them with reduced permissions, like readonly mounts.

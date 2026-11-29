@@ -1,5 +1,5 @@
 # Home
-The Container technology revolutionized in how to develop, run and manage software, from small applications to
+The Container technology revolutionized how software is developed, run and managed, from small applications to
 huge interconnected clustered applications (e.g. Web-App, Database, ...).  
 All of that is made possible through flexible configuration, Container Images and a short starting time.
 

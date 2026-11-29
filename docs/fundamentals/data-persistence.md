@@ -8,15 +8,15 @@ When using the `run` command add `-v <source>:<target>` or `--volume <source>:<t
 (this option can be used any number of times, as long as `<target>` is always different).  
 `<source>` can be either a directory or file on the host system or a named volume.  
 `<target>` can be any directory or file in the container.  
-Missing directories an subdirectories will be created automatically.  
+Missing directories and subdirectories will be created automatically.  
 Optionally `:ro`/`:rw` can be appended after target to make the directory or file either readonly or writeable in the container.
 
 To create a named volume use `$CR volume create <volume-name>` and for removing `$CR volume rm <volume-name>`.
 
 > [!NOTE]  
-> Every named volume is stored locally and taking up disk space.  
+> Every named volume is stored locally and takes up disk space.  
 > Unused named volumes are not automatically cleaned up and need to be removed manually.  
-> All unused volumes can be removed with: `$CR volume prune`
+> All unused volumes can be removed with: `$CR volume prune` (Docker only removes anonymous volumes by default, add `-a` for named ones)
 
 It is also possible to use different storage drivers like `nfs` ([Network File System](https://en.wikipedia.org/wiki/Network_File_System)).  
 For that the option `--mount` can be used.
@@ -40,7 +40,8 @@ echo '<h1>Hello from a persistent volume!</h1>' > data/index.html
 Use any of the following examples and open the nginx start page:
   - in a browser: http://localhost:8080
   - in CLI: curl http://localhost:8080
-Stopping (`$CR stop webserver `) and restarting the container should always show the Updated start page.
+
+Stopping (`$CR stop webserver`) and restarting the container should always show the updated start page.
 
 ## Bind mount example
 ```sh
@@ -71,7 +72,7 @@ $CR container run --rm -d \
   --name webserver \
   -p 8080:80 \
   -v nginx-data:/usr/share/nginx/html \
-  nginx
+  docker.io/nginx:1-alpine
 ```
 
 Removing the named volume (only when the container using it is removed):
@@ -105,7 +106,7 @@ $CR volume create --driver local \
 Add an `index.html` into the volume:
 ```sh
 $CR container run --rm \
-  -v "nginx-data:/volume-data" \
+  -v "nfsvolume:/volume-data" \
   -v ./data:/mount-data:ro \
   alpine cp /mount-data/index.html /volume-data/index.html
 ```
@@ -115,11 +116,11 @@ Run the webserver with the volume attached:
 $CR container run --rm -d \
   --name webserver \
   -p 8080:80 \
-  -v nginx-data:/usr/share/nginx/html \
-  nginx
+  -v nfsvolume:/usr/share/nginx/html \
+  docker.io/nginx:1-alpine
 ```
 
 Removing the named volume (only when the container using it is removed):
 ```sh
-$CR volume rm nginx-data
+$CR volume rm nfsvolume
 ```

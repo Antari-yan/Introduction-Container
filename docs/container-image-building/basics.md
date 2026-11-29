@@ -2,10 +2,10 @@
 While there are many prebuilt images, most real-world projects need custom images.  
 The recipe for building an image is most commonly called a `Dockerfile`, which is also the default filename.  
 `Containerfile` is part of the [container-libs](https://github.com/containers/container-libs/tree/main) and uses the same syntax,
-it is what `podman` and it's buildkit `buildah` defaults to.  
-Docker has it's own buildkit `buildx`.
+it is what `podman` and its build tool `buildah` default to.  
+Docker has its own builder `BuildKit` (used via `buildx`).
 
-The reference fo both can be found here:
+The reference for both can be found here:
   - [Dockerfile](https://docs.docker.com/reference/dockerfile)
   - [Containerfile](https://github.com/containers/container-libs/blob/main/common/docs/Containerfile.5.md)
 
@@ -14,7 +14,7 @@ For simplicity `Dockerfile` will be used as naming for the examples.
 Here is an overview of the more common options:
 ```Dockerfile
 # The base image that should be used as foundation.
-# Checkout the different available container registries for fitting container images
+# Check out the different available container registries for fitting container images
 # "scratch" is an empty image, that is always available
 FROM alpine:3
 
@@ -31,14 +31,14 @@ ADD git@github.com:user/repo.git <dir-in-container>/<file-in-container>
 USER <user>:<group>
 
 # The RUN instruction will execute any commands to create a new layer on top of the current image.
-RUN && apk update \
+RUN apk update \
     && apk upgrade \
     && apk add --no-cache --update bash \
     && rm -rf /var/cache/apk/*
 
 # Mounted secrets (and the created files in '/run/secrets/') are only available in the layer they are added.
 # This is the only way to securely add secrets into a Container Image without leaving any traces of it.
-# In the build command add the "--secret" option, e.g.: -secret id=SECRET1,env=SECRET1
+# In the build command add the "--secret" option, e.g.: --secret id=SECRET1,env=SECRET1
 # Add '&&' only for second and later commands after '--mount', since the mount is not run as a command and filtered out.
 RUN --mount=type=secret,id=SECRET1 \
     --mount=type=secret,id=SECRET2 \
@@ -47,7 +47,7 @@ RUN --mount=type=secret,id=SECRET1 \
     && echo "Secret test: $SECRET1 & $SECRET2"
 
 
-# Expose port, defaults to "/tcp", "/udp can also be specified.
+# Expose port, defaults to "/tcp", "/udp" can also be specified.
 # If both should be exposed, add a second entry.
 # Doesn't actually publish the port, it functions as a type of documentation.
 EXPOSE 80
@@ -57,7 +57,7 @@ EXPOSE 80
 # The healthcheck should be defined in the compose or kubernetes file
 HEALTHCHECK [OPTIONS] CMD <command>
 
-# The executable and paramters run at the start of the container, can be overwritten with "--entrypoint ''".
+# The executable and parameters run at the start of the container, can be overridden with "--entrypoint ''".
 ENTRYPOINT ["ls", "-a"]
 # ENTRYPOINT ["executable", "param1", "param2"]
 
@@ -66,7 +66,7 @@ CMD ["-l", "-h"]
 # CMD ["executable","param1","param2"]
 # CMD ["param1","param2"] # Default parameters when ENTRYPOINT is used
 # For ENTRYPOINT and CMD it is not too uncommon that only one of them is used, often only CMD.
-# ENTRYPOINT is sometimes also used to run a script like "docker-entrypoint.sh", which setups the environment and CMD running the actual application.
+# ENTRYPOINT is sometimes also used to run a script like "docker-entrypoint.sh", which sets up the environment and CMD running the actual application.
 #   postgres (https://hub.docker.com/_/postgres) and mariadb (https://hub.docker.com/_/mariadb) are quite known for this.
 # Use ENTRYPOINT if the same executable should be run every time, e.g.: when arguments are provided to the "docker run".
 ```
@@ -85,21 +85,21 @@ For running the build container, the set tag can be used:
 $CR run mycontainer
 ```
 
-If deesired, it is also possible to build a container and output it into a local directory:
+If desired, it is also possible to build a container and output it into a local directory:
 ```sh
 $CR build -t myimage:1 -f Dockerfile  -o "type=local,dest=myimage-1" .
 ```
 
-Checkout the [hello-world](../../dockerfiles/hello-world) for some different coding language examples in the [dockerfiles](../../dockerfiles) directory.
+Check out the [hello-world](../../dockerfiles/hello-world) for some different coding language examples in the [dockerfiles](../../dockerfiles) directory.
 
 > [!IMPORTANT]  
 > For running some kind of API as application use `0.0.0.0:<port>`.  
-> This makes the API properly available in the container and accessible when connected to the host or to other container.
+> This makes the API properly available in the container and accessible when connected to the host or to other containers.
 
 > [!IMPORTANT]  
 > When building images containing code, be careful what base image is used.  
-> Images like `alpine` for example use a different `c-compiler` than e.g. `debian`.  
-> This can also be true for different compiler or packages.
+> Images like `alpine` for example use a different C standard library (`musl`) than e.g. `debian` (`glibc`).  
+> This can also be true for different compilers or packages.
 
 > [!NOTE]  
 > By default during build all directories and files in the location of the `Dockerfile` will be loaded before the actual build starts.
@@ -114,18 +114,18 @@ Checkout the [hello-world](../../dockerfiles/hello-world) for some different cod
 It is possible to define multiple stages, where each stage has their own image to build a container image.  
 The syntax for that is like this:
 ```Dockerfile
-FROM <some-iamge> AS <first-stage-name>
+FROM <some-image> AS <first-stage-name>
 
-FROM <another-iamge>
+FROM <another-image>
 COPY --from=<first-stage-name> /<path-in-builder> /<path-in-second-stage>
 ```
-For this the first stage will be build first and the second stage can copy things from the first stage, like a static binary, into it's own space.  
+For this the first stage will be built first and the second stage can copy things from the first stage, like a static binary, into its own space.  
 The final image will only contain the second stage and not the first stage.  
-It is also possible to have more stages and also to use the `--target` option to specify which stage is the one to be build at the end.
+It is also possible to have more stages and also to use the `--target` option to specify which stage is the one to be built at the end.
 
 > [!NOTE]  
-> Each stage creates untagged images, which is nice for caching purposes,
-> but can clogg up the image list.  
-> Removing all images of a specific stage can be done with: `$CR image prune --filter label=stage=<first-stage-name>`
+> With `buildah`/`podman` each stage creates untagged images, which is nice for caching purposes,
+> but can clog up the image list (`BuildKit` doesn't keep images of intermediate stages).  
+> If the stage sets `LABEL stage=<first-stage-name>`, all of its images can be removed with: `$CR image prune --filter label=stage=<first-stage-name>`
 
-Checkout the [Dockerfile.multi-stage](../../dockerfiles/Dockerfile.multi-stage) as an example.
+Check out the [Dockerfile.multi-stage](../../dockerfiles/Dockerfile.multi-stage) as an example.

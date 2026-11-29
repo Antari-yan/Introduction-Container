@@ -1,5 +1,5 @@
 # Docker Swarm Networking
-In Swarm mode networks are usualy of the `overlay` type making them availavble on all nodes.  
+In Swarm mode networks are usually of the `overlay` type making them available on all nodes.  
 Important to note that manually attaching a container to a network is not possible by default.  
 To make this possible the option `--attachable` has to be added:
 ```bash
@@ -10,8 +10,8 @@ Services in other stacks can join this network by name in their compose file.
 ```yaml
 services:
   web-net:
-  networks:
-    proxy_network:
+    networks:
+      proxy_network:
 
 networks:
   proxy_network:
@@ -40,7 +40,7 @@ docker stack deploy -c compose-files/docker-compose.networking-swarm.yml net-tes
 The service `webserver-1` consists of 3 replicas where each has `webhost` set as hostname.  
 When resolving the DNS entries to IPs the result is:
   - `webserver-1` has one entry
-  - `tasks.webserver-1`has three entries
+  - `tasks.webserver-1` has three entries
   - `webhost` has three entries
 ```sh
 docker container run --rm -it --net=$(docker network ls --filter name=web-net --quiet) dns-utils nslookup webserver-1
@@ -76,4 +76,4 @@ docker stack rm net-test
 > Do `not` set the hostname for `tasks` to be the same as any `service name` or any hostname in other services.  
 > The Docker DNS will always do `round-robin` and when `service` and `task` IPs are grouped together like in `webserver-3`,
 > it is not predictable how connections are forwarded.  
-> While technically, most of the time, this is not an issue, it at least makes network communication worse to trace.
+> While technically, most of the time, this is not an issue, it at least makes network communication harder to trace.

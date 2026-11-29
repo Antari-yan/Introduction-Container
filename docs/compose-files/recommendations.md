@@ -1,9 +1,9 @@
 # Recommendations
 
 ## YAML anchor
-Since `compose files` use the `YAML` syntax it is possible to use `YAML anchor` to reduce repetitive code.
+Since `compose files` use the `YAML` syntax it is possible to use `YAML anchors` to reduce repetitive code.
 
-Checkout the [docker-compose.yaml-anchor.yml](../../compose-files/docker-compose.yaml-anchor.yml) example.  
+Check out the [docker-compose.yaml-anchor.yml](../../compose-files/docker-compose.yaml-anchor.yml) example.  
 For further details check the [YAML reference](https://yaml.org/).
 
 ## Healthchecks
@@ -18,11 +18,12 @@ awk '{if ($0 ~ /^[}\]]/ ) offset-=4; printf "%*c%s\n", offset, " ", $0; if ($0 ~
 - The `inspect` section extracts the `.State.Health` field from a running container named `webserver`
 - The `grep` section takes the returned `JSON` output from the `inspect` and breaks it into multiple lines
 - The `awk` section basically makes a pretty-print of the content
+
 For simplicity the package `jq` can also be used instead of `grep` and `awk`.
 
 ## Limit logging
-In the logging section of a service it is possible to configure how logs from the container should be handeld.  
-By default it doesn't limit the amount of logs which can completly fill the host disk space.  
+In the logging section of a service it is possible to configure how logs from the container should be handled.  
+By default it doesn't limit the amount of logs which can completely fill the host disk space.  
 Therefore limiting logs is always recommended:
 ```yaml
     logging:
@@ -87,7 +88,7 @@ services:
 More information about capabilities can be found here:
   - [Linux capabilities man page](https://man7.org/linux/man-pages/man7/capabilities.7.html)
   - [Docker runtime privilege and linux capabilities](https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities)
-  - [Docker compsoe capabilities reference](https://docs.docker.com/reference/compose-file/services/#cap_add)
+  - [Docker compose capabilities reference](https://docs.docker.com/reference/compose-file/services/#cap_add)
 
 ## Set resource limits
 By default, containers can use as much CPU and memory as the host allows. This can lead to:
@@ -103,13 +104,13 @@ services:
     deploy:
       resources:
         reservations: # Soft guarantee of the resources if available
-          cpus: '0.25'  # Percent of a Core
+          cpus: '0.25'  # Fraction of a CPU core
           memory: 20M
         limits: # Hard limit of resources that can be used, exceeding it can lead to the service being killed
           cpus: '0.50'
           memory: 50M
 ```
-Often it is not easy to properly determine how many resources an applicaiton needs to properly run.  
+Often it is not easy to properly determine how many resources an application needs to properly run.  
 For applications with a predefined load this can be done easily,
 but for applications like web services the load can differ vastly making it more difficult.  
-Since exceeding the resource limits lead to the service being killed, this option should be used carefully.
+Since exceeding the memory limit leads to the service being killed (exceeding the CPU limit throttles it), this option should be used carefully.

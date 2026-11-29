@@ -13,7 +13,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY src/pi-estimation.c /src/pi-estimation.c
-# mpicc adds the MPI headers/libraries nad '-fopenmp' enables the OpenMP pragmas.
+# mpicc adds the MPI headers/libraries and '-fopenmp' enables the OpenMP pragmas.
 # libgomp (the OpenMP runtime) is linked statically so the runtime stage doesn't need to install it.
 RUN mpicc -O2 -fopenmp -Wall -Wextra -o /pi-estimation /src/pi-estimation.c \
         -Wl,-Bstatic -lgomp -Wl,-Bdynamic
@@ -55,7 +55,7 @@ RUN mkdir -p /home/mpiuser/.ssh \
 
 COPY --from=build --chown=mpiuser /pi-estimation /home/mpiuser/pi-estimation
 
-# Launcher helper for Docker to discovers the mpi-nodes replicas and
+# Launcher helper for Docker to discover the mpi-nodes replicas and
 # run the job.
 # Not used on Kubernetes, where the MPI Operator drives mpirun.
 COPY --chown=mpiuser --chmod=0755 run-pi-estimation.sh /home/mpiuser/run-pi-estimation.sh

@@ -22,3 +22,6 @@ The ratio of requests to limits determines the `pod`'s `Quality of Service` clas
 > [!IMPORTANT]  
 > Always set memory `requests` and `limits`.  
 > A `pod` without limits can consume a whole node and trigger `OOMKills` of other workloads, the same starvation problem behind [why workloads stay off the control plane](architecture.md).
+
+> [!IMPORTANT]  
+> If the limits are set too low, for CPU it usually means the application gets throttled, for memory the pod crashes.

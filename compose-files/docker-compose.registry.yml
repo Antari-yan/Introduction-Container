@@ -24,20 +24,19 @@ services:
         protocol: tcp
         mode: ingress
     volumes:
-      - source: ${LOCAL_REGISTRY_CERT_PATH:-./data/registry/certs}
+      - source: ${LOCAL_REGISTRY_CERT_PATH:-../data/registry/certs}
         target: /certs
         type: bind
         read_only: true
-      - source: ${LOCAL_REGISTRY_AUTH_PATH:-./data/registry/auth}
+      - source: ${LOCAL_REGISTRY_AUTH_PATH:-../data/registry/auth}
         target: /auth
         type: bind
         read_only: true
 
       # # Enable for persistence:
-      # - source: ${LOCAL_REGISTRY_DATA_PATH:-./data/registry/data}
+      # - source: ${LOCAL_REGISTRY_DATA_PATH:-../data/registry/data}
       #   target: /var/lib/registry
       #   type: bind
-      #   read_only: true
     environment:
       REGISTRY_HTTP_TLS_CERTIFICATE: /certs/server.pem
       REGISTRY_HTTP_TLS_KEY: /certs/server.key
@@ -45,7 +44,7 @@ services:
       REGISTRY_AUTH_HTPASSWD_REALM: Registry Realm
       REGISTRY_AUTH_HTPASSWD_PATH: /auth/htpasswd
 
-      # Files on Host vie .env
+      # Files on Host via .env
       LOCAL_REGISTRY_CERT_PATH: "${LOCAL_REGISTRY_CERT_PATH}"
       LOCAL_REGISTRY_AUTH_PATH: "${LOCAL_REGISTRY_AUTH_PATH}"
       LOCAL_REGISTRY_DATA_PATH: "${LOCAL_REGISTRY_DATA_PATH}"
@@ -53,7 +52,7 @@ services:
       test: wget -q --spider --no-check-certificate https://127.0.0.1:5000
     logging: *logging
 
-# Checkout the "Example for a simple local Container Registry" section for how to create self-signed certificates and the htpasswd file
+# Check out the "Example for a simple local Container Registry" section for how to create self-signed certificates and the htpasswd file
 
 # # Start the registry:
 # $CR compose -f compose-files/docker-compose.registry.yml up -d
@@ -77,4 +76,4 @@ services:
 
 # # Stop the Registry:
 # $CR logout localhost:5000
-# $CR compose -f docker-compose.registry.yml down
+# $CR compose -f compose-files/docker-compose.registry.yml down

@@ -1,4 +1,5 @@
 FROM golang:1-alpine AS builder
+LABEL stage=builder
 
 # Set working directory
 WORKDIR /app
@@ -22,7 +23,7 @@ func main() {
 }
 EOF
 
-# Build statically linked binary for Alpine
+# Build statically linked binary for scratch
 RUN CGO_ENABLED=0 GOOS=linux go build -o webapp main.go
 
 
@@ -42,10 +43,10 @@ EXPOSE 8080/tcp
 CMD ["./webapp"]
 
 
-# docker build -t non-root-webserver-binary -f Dockerfile.non-root-scratch .
-# docker container run --rm -d --name non-root-webserver-binary -p 8080:8080 non-root-webserver-binary
-# docker container exec -it non-root-webserver-binary ps -ef
-# docker run --rm -it --pid container:non-root-webserver-binary alpine ps -ef
+# docker build -t multi-stage-webserver-binary -f Dockerfile.multi-stage .
+# docker container run --rm -d --name multi-stage-webserver-binary -p 8080:8080 multi-stage-webserver-binary
+# docker container exec -it multi-stage-webserver-binary ps -ef
+# docker run --rm -it --pid container:multi-stage-webserver-binary alpine ps -ef
 # curl http://localhost:8080
-# docker container stop non-root-webserver-binary
+# docker container stop multi-stage-webserver-binary
 # docker image prune --filter label=stage=builder

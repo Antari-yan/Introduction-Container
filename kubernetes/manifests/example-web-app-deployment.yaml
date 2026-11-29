@@ -25,26 +25,34 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
-          envFrom:
-            - configMapRef:
-                name: example-web-app-config
+          volumeMounts:
+            - name: config
+              mountPath: /etc/example-web-app/conf.d  # Each key becomes a file, updated by the kubelet (only without subPath)
           env:
             - name: VALKEY_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: valkey-credentials
                   key: password
+          # envFrom:
+          #   - configMapRef:
+          #       name: ...
+          startupProbe:
+            tcpSocket:
+              port: 8080  # Readiness and liveness probes only start once the port accepts connections
+            periodSeconds: 2
+            failureThreshold: 15  # Allows up to 30s (15 x 2s) for the app to start
+          livenessProbe:
+            httpGet:
+              path: /healthz  # Only checks if the process is running
+              port: 8080
+            periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /readyz # Only ready when valkey is reachable
               port: 8080
             initialDelaySeconds: 2
             periodSeconds: 5
-          livenessProbe:
-            httpGet:
-              path: /healthz  # Only checks if the process is running
-              port: 8080
-            periodSeconds: 10
           resources:
             requests:
               cpu: 25m
@@ -53,7 +61,11 @@ spec:
               cpu: 100m
               memory: 64Mi
           securityContext:
-            allowPrivilegeEscalation: false
+            allowPrivilegeEscalation: false   # Processes can't gain more privileges than their parent (e.g. via setuid binaries)
             capabilities:
               drop:
-                - ALL
+                - ALL   # Removes all Linux capabilities. The app only needs an unprivileged port (8080)
+      volumes:
+        - name: config
+          configMap:
+            name: example-web-app-config

@@ -1,6 +1,6 @@
 # Inspecting a Container Image
-Inspect detailed information about a `Container Image`, like the digest, the OS and architecture it is build for,
-it's default configuration (env vars, start command, etc.), Labels, Annotations and more.
+Inspect detailed information about a `Container Image`, like the digest, the OS and architecture it is built for,
+its default configuration (env vars, start command, etc.), Labels, Annotations and more.
 ```sh
 $CR image inspect alpine:3
 ```

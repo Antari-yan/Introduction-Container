@@ -50,7 +50,7 @@ nav:
     - Overview: index.md
     - "Motivation & Background": motivation-and-background.md
     - "What is a Container?": what-is-a-container.md
-    - container-runtime: container-runtime.md
+    - Container Runtime: container-runtime.md
   - Fundamentals:
     - Setup: fundamentals/setup.md
     - Basic commands: fundamentals/basic-commands.md
@@ -70,7 +70,7 @@ nav:
     - Example for a simple local Container Registry: container-registries/example-for-a-simple-local-container-registry.md
   - Container Image building:
     - Basics: container-image-building/basics.md
-    - Muli-arch Container Images: container-image-building/muli-arch-container-images.md
+    - Multi-arch Container Images: container-image-building/multi-arch-container-images.md
     - Recommendations: container-image-building/recommendations.md
   - Compose files:
     - Overview: compose-files/overview.md
@@ -96,11 +96,11 @@ nav:
     - Self-healing and Autoscaling: kubernetes/self-healing-and-autoscaling.md
     - Rolling updates and rollbacks: kubernetes/rolling-updates-and-rollbacks.md
     - Namespaces: kubernetes/namespaces.md
-    - RBAC and ServiceAccounts: kubernetes/rbac-and-serviceaccounts.md
-    - Other workload types: kubernetes/other-workload-types.md
+    - RBAC: kubernetes/rbac.md
+    - Jobs: kubernetes/jobs.md
     - Helm: kubernetes/helm.md
-    - Operators and Custom Resources: kubernetes/operators-and-custom-resources.md
-    - Managing many clusters and GitOps: kubernetes/managing-many-clusters-and-gitops.md
+    - Custom Resources and Operators: kubernetes/custom-resources-and-operators.md
+    - GitOps: kubernetes/gitops.md
     - Cleanup: kubernetes/cleanup.md
     - Additional Tools and Resources: kubernetes/additional-tools-and-resources.md
   - Best practices:
@@ -115,5 +115,6 @@ nav:
     - Get DockerHub pull rate limit: misc/get-dockerhub-pull-rate-limit.md
     - Running a container with runc: misc/running-a-container-with-runc.md
     - Change Docker/Podman container runtime: misc/change-docker-and-podman-container-runtime.md
+    - Multi-cluster management: kubernetes/multi-cluster-management.md
     - Parallel computing (MPI / OpenMP): misc/parallel-computing.md
     - Running kubernetes manifests directly with Podman: misc/running-kubernetes-manifests-directly-with-podman.md

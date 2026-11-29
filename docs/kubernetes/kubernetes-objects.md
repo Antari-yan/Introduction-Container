@@ -1,6 +1,6 @@
 # Kubernetes Objects
 Everything in Kubernetes is a declarative object stored in the `etcd`, described in `YAML` Manifests and applied to the cluster.  
-The most common ones are:
+An object is created from an API resource, where the most common ones are:
   - `Pod`: The smallest deployable unit, a group of one or more container sharing network and storage
     (see [Sharing namespaces between Containers](../fundamentals/sharing-namespaces-between-containers.md)).
   - `ReplicaSet`: Keeps a defined number of identical `pods` running.
@@ -13,9 +13,23 @@ The most common ones are:
   - `ConfigMap`/`Secret`: Provide configuration and credentials to `pods`.
   - `Namespace`: Mechanism for isolating groups of resources within a single cluster (e.g. Deployments, Services, etc.).
     Names of resources need to be unique within a namespace, but not across namespaces.
-    There are some exceptions of objects that are available cluster-wide (e.g. StorageClass, Nodes, PersistentVolumes, etc.).
-  - `PersistentVolume`(PV)/`PersistentVolumeClaim`(PVC): Storage (`volume`) definitions (like amount and access mode) for statefull applications.
+    There are some exceptions of resources that are available cluster-wide (e.g. StorageClass, Nodes, PersistentVolumes, etc.).
+  - `PersistentVolume`(PV)/`PersistentVolumeClaim`(PVC): Storage (`volume`) definitions (like amount and access mode) for stateful applications.
+
+All objects are sorted in API groups:
+```sh
+kubectl api-versions
+```
+To check what is contained in a group:
+```sh
+kubectl api-resources --api-group=""   # core group (v1)
+kubectl api-resources --api-group=apps
+```
+Search for a specific resource:
+```sh
+kubectl api-resources | grep -i ingress
+```
 
 > [!NOTE]  
-> Beyond the built-in objects, Kubernetes can be extended with `Custom Resource Definitions (CRDs)`.  
-> `CRDs` are often used together with so called `Operator` (a controller acting on a CRD) which enable complex applications like databases to be managed automatically (from deployment management to upgrading to backup/restore).
+> Beyond the built-in resources, Kubernetes can be extended with `Custom Resource Definitions (CRDs)`.  
+> `CRDs` are often used together with so-called `Operators` (controllers acting on a CRD) which enable complex applications like databases to be managed automatically (from deployment management to upgrading to backup/restore).

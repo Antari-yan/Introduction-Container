@@ -1,5 +1,5 @@
 # Setup
-All examples are provided for `Podman` and the `Docker Engine`(Docker CE).  
+All examples are provided for `Podman` and the `Docker Engine` (Docker CE).  
 One of them should be installed, which can be done through their installation instructions:
 - [Install Podman](https://podman.io/docs/installation)
 - [Install Docker](https://docs.docker.com/engine/install/)
@@ -7,8 +7,8 @@ One of them should be installed, which can be done through their installation in
 > [!IMPORTANT]  
 > Ubuntu 22.04 uses podman version 3.4.4 which contains a bug for the network CNI plugin:  
 > https://bugs.launchpad.net/ubuntu/+source/libpod/+bug/2024394  
-> A workaround is to change the `cniVersion` for a network from `1.0.0` to `0.4.0`  
-> The network config can be found in `~/.config/cni/net.d/<networkname>.conflist`
+> A workaround is to change the `cniVersion` for a network from `1.0.0` to `0.4.0`.  
+> The network config can be found in `~/.config/cni/net.d/<networkname>.conflist`.  
 > Upgrading podman is possible but a bit tricky: https://github.com/containers/podman/discussions/25582  
 > A general recommendation would be to use a newer distribution.
 

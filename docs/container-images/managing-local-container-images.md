@@ -17,13 +17,13 @@ $CR image prune
 
 Export a `Container Image` to an archive:
 ```sh
-$CR image save alpine:3 -o alpine3.tar.gz
+$CR image save alpine:3 -o alpine3.tar
 ```
 
-Import a `Container Image` to an archive:
+Import a `Container Image` from an archive:
 ```sh
-$CR load < alpine3.tar.gz
+$CR load < alpine3.tar
 ```
 ```sh
-$CR load --input alpine3.tar.gz
+$CR load --input alpine3.tar
 ```

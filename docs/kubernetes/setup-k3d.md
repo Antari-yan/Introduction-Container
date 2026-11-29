@@ -2,8 +2,8 @@
 [k3d](https://github.com/k3d-io/k3d/) is a small wrapper that runs `k3s` inside container.  
 It uses the already available Docker or can be pointed at Podman, which makes it ideal for development, testing and CI.
 
-A `k3d` cluster is just a set of container:
-  - one `serverlb` container (a [Traefik](https://github.com/traefik/traefik) based loadbalancer that forwards mapped host ports into the cluster)
+A `k3d` cluster is just a set of containers:
+  - one `serverlb` container (a loadbalancer that forwards mapped host ports into the cluster)
   - one container per `server` (control plane) node
   - one container per `agent` (worker) node
 
@@ -15,7 +15,7 @@ k3d version
 ```
 
 > [!NOTE]  
-> `k3s` does not ship a plain Kubernetes, it bundles a set of components that are otherwise installed separately into a single binary:
+> `k3s` is a single binary that installs the following components as add-ons:
 >   - `CoreDNS` for in-cluster DNS
 >   - `Traefik` as the `Ingress` controller
 >   - `ServiceLB` (klipper) to implement `Service` type `LoadBalancer`
@@ -26,12 +26,19 @@ k3d version
 `k3d` uses the Docker API, but Podman provides a compatible socket, so it can be used as the runtime instead.
 
 Enable the Podman socket and point `k3d` at it:
-```sh
-systemctl --user enable --now podman.socket
-ln -s /run/podman/podman.sock /var/run/docker.sock
-export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
-k3d cluster create introduction --port "8080:80@loadbalancer"
-```
+  - Rootful:
+    ```sh
+    sudo systemctl enable --now podman.socket
+    sudo ln -s /run/podman/podman.sock /var/run/docker.sock
+    sudo k3d cluster create introduction --port "8080:80@loadbalancer"
+    ```
+  - Rootless (also needs cgroup v2 delegation, see the linked k3d docs):
+    ```sh
+    systemctl --user enable --now podman.socket
+    export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock
+    export DOCKER_SOCK=$XDG_RUNTIME_DIR/podman/podman.sock
+    k3d cluster create introduction --port "8080:80@loadbalancer"
+    ```
 
 > [!IMPORTANT]  
 > Podman support in `k3d` is officially experimental.  
@@ -54,7 +61,7 @@ k3d cluster create --config kubernetes/bootstrap/k3d-config.yaml
 #   --port "8443:443@loadbalancer"
 ```
 
-Look at the container that make up the cluster:
+Look at the containers that make up the cluster:
 ```sh
 $CR container ls --filter name=k3d-introduction
 ```
@@ -62,7 +69,7 @@ $CR container ls --filter name=k3d-introduction
 Manage the cluster lifecycle:
 ```sh
 k3d cluster list
-k3d cluster stop introduction   # stops the container, keeps all data
+k3d cluster stop introduction   # stops the containers, keeps all data
 k3d cluster start introduction  # resumes where it left off
 # k3d cluster delete introduction  # removes the cluster and its data
 ```
@@ -73,7 +80,12 @@ k3d cluster start introduction  # resumes where it left off
 >   - `kubectl config get-contexts`
 >   - `kubectl config use-context k3d-introduction`
 
-To interact with the set the `KUBECONFIG` env var pointing to the file created by `k3s`:
+To interact with the cluster, set the `KUBECONFIG` env var pointing to the file created by `k3d`:
 ```sh
-export KUBECONFIG=~/.kube/config
+export KUBECONFIG=$(k3d kubeconfig write introduction)
+```
+```sh
+# Rootful Podman
+sudo k3d kubeconfig get introduction > ~/.kube/k3d-introduction.yaml
+export KUBECONFIG=~/.kube/k3d-introduction.yaml
 ```

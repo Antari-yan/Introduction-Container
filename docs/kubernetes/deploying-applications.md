@@ -1,9 +1,10 @@
 # Deploying applications
 A comparable application deployment to the [compose example](../../compose-files/docker-compose.webapp-and-storage.yml)
-can be found in the [kubernetes/manifest](../../kubernetes/manifests) directory:
-  - A python web frontend [example-web-app](../../kubernetes/manifests/example-web-app-deployment.yaml)
-  - A [valkey](../../kubernetes/manifests/valkey-statefulset.yaml) key-value store backed
+can be found in the [kubernetes/manifests](../../kubernetes/manifests) directory:
+  - A Python web frontend [example-web-app](../../kubernetes/manifests/example-web-app-deployment.yaml)
+  - A [valkey](../../kubernetes/manifests/valkey-statefulset.yaml) key-value store backend
   - All individual pieces required for configuration, networking, access control, autoscaling, etc.
+  - Two example [jobs](../../kubernetes/manifests/jobs.yaml)
 
 Since the image is built locally and not in a container registry, it needs to be imported into the cluster (the nodes have their own image store):
 ```sh
@@ -27,10 +28,7 @@ Deploy the whole application with a single command:
 ```sh
 kubectl apply -f kubernetes/manifests/
 ```
-
-This creates everything at once: the `example-web-app` `Deployment` (managed via a `ReplicaSet`),
-the `valkey` `StatefulSet`, their `Services`, a `ConfigMap`, an `Ingress`, a `HorizontalPodAutoscaler`, RBAC, `NetworkPolicies` and two `Jobs`.  
-Each of these will be explained in their own sections below.
+Every object created will be explained in its own section.
 
 Watch it come up and reach it through a port-forward:
 ```sh
@@ -44,7 +42,7 @@ curl http://localhost:8081
 ```
 
 > [!NOTE]  
-> Access through the `Ingress` over HTTPS is wired up later once [cert-manager](operators-and-custom-resources.md#self-signed-certificates-with-cert-manager) is installed.  
+> Access through the `Ingress` over HTTPS is wired up later once [cert-manager](custom-resources-and-operators.md#self-signed-certificates-with-cert-manager) is installed.  
 > A `port-forward` works immediately for testing and is independent of `Ingress` and `NetworkPolicies`.
 
 Inspect and debug a `pod` like a standalone container:
@@ -53,3 +51,9 @@ POD=$(kubectl get pods -l app=example-web-app -o jsonpath='{.items[0].metadata.n
 kubectl logs $POD
 kubectl exec -it $POD -- /bin/sh
 ```
+
+> [!NOTE]  
+> Unlike with compose deployments, there is no `depends_on` logic.  
+> For that use `initContainers`, let the pod retry commands/connections and/or
+> use Probes to let the pod restart until it "works".  
+> `metadata.finalizers` can be used to block deletion until a controller has done its cleanup.

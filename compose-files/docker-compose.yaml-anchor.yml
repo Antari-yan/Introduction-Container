@@ -22,8 +22,8 @@ services:
         <<: *restart_policy
         condition: on-failure
     ports:
-      - target: 8080
-        published: 80
+      - target: 80
+        published: 8080
         protocol: tcp
         mode: ingress
     healthcheck:

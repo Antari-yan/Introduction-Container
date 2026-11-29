@@ -1,4 +1,4 @@
-# Running and interacting with container
+# Running and interacting with containers
 Let's run a webserver and expose ports to make it accessible (more details about this in [Networking](networking.md)):
 ```sh
 $CR container run -d --rm --name webserver --publish 8080:80 docker.io/nginx:1-alpine
@@ -26,7 +26,7 @@ Filter out specific information:
 $CR container inspect --format='{{.Id}}' webserver
 ```
 > [!NOTE]  
-> Podman and Docker can have different information stored for container.  
+> Podman and Docker can have different information stored for containers.  
 > e.g.: Podman has the `ImageName` key, but docker doesn't.
 
 Execute a command in a running container:
@@ -46,7 +46,7 @@ ps    # one worker per CPU core
 exit
 ```
 > [!NOTE]  
-> Not all container have an interactive shell, or use a different one like `bash` instead of `sh`.
+> Not all containers have an interactive shell, or use a different one like `bash` instead of `sh`.
 
 Stop the webserver:
 ```sh
@@ -54,7 +54,7 @@ $CR container stop webserver
 ```
 
 ## Using the API
-Just to show that all the commands are just API interactions, the following example start/stops/removes a container in Docker using `curl`.
+Just to show that all the commands are just API interactions, the following example starts/stops/removes a container in Docker using `curl`.
 [Docker Engine API reference](https://docs.docker.com/reference/api/engine/) (Example is using v1.51).
 
 Create Container:

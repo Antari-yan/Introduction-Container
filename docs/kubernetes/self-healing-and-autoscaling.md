@@ -1,7 +1,7 @@
 # Self-healing and Autoscaling
-The self-healing mechanism in kubernrtes ensures that the desired state matches with the real state (if possible):
+The self-healing mechanism in Kubernetes ensures that the desired state matches with the real state (if possible):
 ```sh
-# Delete a pods and see that it automatically is recreated
+# Delete a pod and see that it is automatically recreated
 kubectl delete pod $(kubectl get pods -l app=example-web-app -o jsonpath='{.items[0].metadata.name}')
 kubectl get pods -l app=example-web-app --watch
 ```

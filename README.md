@@ -1,5 +1,5 @@
 # Introduction to Container
-The Container technology revolutionized in how to develop, run and manage software, from small applications to huge interconnected clustered applications (e.g. Web-App, Database, ...).  
+The Container technology revolutionized how software is developed, run and managed, from small applications to huge interconnected clustered applications (e.g. Web-App, Database, ...).  
 All of that is made possible through flexible configuration, Container Images and a short starting time.
 
 This repository is intended to provide a basic introduction to containers, what they are, how to run and manage them and
@@ -8,7 +8,7 @@ the concept of packaging software and its dependencies into a single portable un
 It also covers tools like [Podman](https://podman.io/) and [Docker](https://www.docker.com/),
 as well as [Kubernetes](https://kubernetes.io/)(K8s).
 
-To start, open the [github-pages](https://antari-yan.github.io/Introduction-Container), pull the repository and follow each step:
+To start, open the [GitHub Pages](https://antari-yan.github.io/Introduction-Container), pull the repository and follow each step:
 ```sh
 git clone https://github.com/Antari-yan/Introduction-Container.git
 cd Introduction-Container
@@ -26,7 +26,7 @@ cd Introduction-Container
   - [Overview](docs/index.md)
   - [Motivation & Background](docs/motivation-and-background.md)
   - [What is a Container?](docs/what-is-a-container.md)
-  - [container-runtime](docs/container-runtime.md)
+  - [Container Runtime](docs/container-runtime.md)
 - Fundamentals
   - [Setup](docs/fundamentals/setup.md)
   - [Basic commands](docs/fundamentals/basic-commands.md)
@@ -46,7 +46,7 @@ cd Introduction-Container
   - [Example for a simple local Container Registry](docs/container-registries/example-for-a-simple-local-container-registry.md)
 - Container Image building
   - [Basics](docs/container-image-building/basics.md)
-  - [Muli-arch Container Images](docs/container-image-building/muli-arch-container-images.md)
+  - [Multi-arch Container Images](docs/container-image-building/multi-arch-container-images.md)
   - [Recommendations](docs/container-image-building/recommendations.md)
 - Compose files
   - [Overview](docs/compose-files/overview.md)
@@ -72,11 +72,11 @@ cd Introduction-Container
   - [Self-healing and Autoscaling](docs/kubernetes/self-healing-and-autoscaling.md)
   - [Rolling updates and rollbacks](docs/kubernetes/rolling-updates-and-rollbacks.md)
   - [Namespaces](docs/kubernetes/namespaces.md)
-  - [RBAC and ServiceAccounts](docs/kubernetes/rbac-and-serviceaccounts.md)
-  - [Other workload types](docs/kubernetes/other-workload-types.md)
+  - [RBAC](docs/kubernetes/rbac.md)
+  - [Jobs](docs/kubernetes/jobs.md)
   - [Helm](docs/kubernetes/helm.md)
-  - [Operators and Custom Resources](docs/kubernetes/operators-and-custom-resources.md)
-  - [Managing many clusters and GitOps](docs/kubernetes/managing-many-clusters-and-gitops.md)
+  - [Custom Resources and Operators](docs/kubernetes/custom-resources-and-operators.md)
+  - [GitOps](docs/kubernetes/gitops.md)
   - [Cleanup](docs/kubernetes/cleanup.md)
   - [Additional Tools and Resources](docs/kubernetes/additional-tools-and-resources.md)
 - Best practices
@@ -91,6 +91,7 @@ cd Introduction-Container
   - [Get DockerHub pull rate limit](docs/misc/get-dockerhub-pull-rate-limit.md)
   - [Running a container with runc](docs/misc/running-a-container-with-runc.md)
   - [Change Docker/Podman container runtime](docs/misc/change-docker-and-podman-container-runtime.md)
+  - [Multi-cluster management](docs/kubernetes/multi-cluster-management.md)
   - [Parallel computing (MPI / OpenMP)](docs/misc/parallel-computing.md)
   - [Running kubernetes manifests directly with Podman](docs/misc/running-kubernetes-manifests-directly-with-podman.md)
 

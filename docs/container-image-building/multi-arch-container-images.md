@@ -1,9 +1,10 @@
-# Muli-arch Container Images
+# Multi-arch Container Images
 Modern images are often built for multiple architectures (e.g., amd64, arm64).  
 When building for multiple architectures, it creates a manifest list that points to multiple images, one per architecture.  
 Registries and runtimes then automatically pull the right one for the platform.
 This is critical in environments that consist of mixed architectures (e.g., x86 servers, ARM-based laptops, Raspberry Pi clusters).  
-Sadly the buildkits are limited to either directly push the build image into a container registry or output it into a directory.
+Docker's classic image store can't hold multi-arch images, so the built image has to be pushed directly into a container registry or output into a directory.  
+The `containerd` image store (default for new installations since Docker Engine v29) and Podman (`--manifest`) can also keep it locally.
 
 To run different architectures locally the QEMU emulation support (binfmt_misc) needs to be enabled in the kernel.  
 This can be done by running the `qemu-user-static` container:
@@ -28,7 +29,7 @@ $CR run --rm --platform=linux/amd64 alpine:3 uname -m
 > and combine them by creating a manifest.
 
 > [!NOTE]  
-> When building for multiple architectures the image needs to be pushed to a container registry before it can be used.
+> With Docker's classic image store, multi-arch images need to be pushed to a container registry before they can be used.
 
 
 ## Podman
@@ -55,14 +56,14 @@ Publish the manifest:
 podman manifest push <registry>/<image-name>
 ```
 
-Check for which architectures the image is available for:
+Check which architectures the image is available for:
 ```sh
-$CR manifest inspect <image name>
+$CR manifest inspect <image-name>
 ```
 
 ## Docker
-Dockers `buildx` is capable to build multi-arch images with a custom builder, that uses individual container to build each architecture. 
-Therefore it doesn't need the QEMU emulation support (binfmt_misc) installed on the host.  
+Docker's `buildx` is capable of building multi-arch images with a custom builder, which runs `BuildKit` in a container.  
+For architectures that differ from the host it also relies on the QEMU emulation support (binfmt_misc) enabled above.  
 
 Create a builder:
 ```sh
@@ -71,7 +72,7 @@ docker buildx inspect builder --bootstrap
 docker buildx use builder
 ```
 
-Build the images and push it to the registry:
+Build the images and push them to the registry:
 ```sh
 docker buildx build \
   --push \
@@ -81,7 +82,7 @@ docker buildx build \
   --tag <registry>/<image-name> .
 ```
 
-Check for which architectures the image is available for:
+Check which architectures the image is available for:
 ```sh
 docker manifest inspect <registry>/<image-name> -v
 ```

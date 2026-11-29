@@ -1,5 +1,5 @@
 
-# Example to link two container together
+# Example to link two containers together
 
 services:
 # With Link:
@@ -40,8 +40,8 @@ services:
       driver: journald
 
 # Or as docker run:
-# docker run -d --rm --name nginx1 --publish 8080:80 --publish 8082:8082 nginx:alpine
-# docker run -d --rm --name socat1 --publish 8081:8081 --link nginx alpine/socat tcp-listen:8081,fork,reuseaddr tcp-connect:nginx1:80
+# docker run -d --rm --name nginx1 --publish 8080:80 --publish 8443:443 nginx:alpine
+# docker run -d --rm --name socat1 --publish 8081:8081 --link nginx1 alpine/socat tcp-listen:8081,fork,reuseaddr tcp-connect:nginx1:80
 
 # docker container stop $(docker container ls --filter name=nginx1 --quiet)
 # docker container stop $(docker container ls --filter name=socat1 --quiet)
@@ -62,7 +62,7 @@ services:
         protocol: tcp
         app_protocol: http
         mode: host
-      - name: web
+      - name: web-socat
         host_ip: 127.0.0.1
         published: 8083
         target: 8083
@@ -81,8 +81,8 @@ services:
 
 
 # Or as docker run:
-# docker run -d --rm --name nginx2 --publish 8080:80 --publish 8082:8082 nginx:alpine
-# docker run -d --rm --name socat2 --network container:nginx2 alpine/socat tcp-listen:8082,fork,reuseaddr tcp-connect:0.0.0.0:80
+# docker run -d --rm --name nginx2 --publish 8082:80 --publish 8083:8083 nginx:alpine
+# docker run -d --rm --name socat2 --network container:nginx2 alpine/socat tcp-listen:8083,fork,reuseaddr tcp-connect:0.0.0.0:80
 
 # docker container stop $(docker container ls --filter name=nginx2 --quiet)
 # docker container stop $(docker container ls --filter name=socat2 --quiet)

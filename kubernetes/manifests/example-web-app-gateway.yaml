@@ -7,6 +7,8 @@ kind: Gateway
 metadata:
   name: example-web-app
   namespace: example-web-app
+  annotations:
+    cert-manager.io/cluster-issuer: ca   # gateway-shim issues the cert for the tls listener's hostname
 spec:
   gatewayClassName: traefik   # Provided by Traefik once the Gateway provider is enabled (kubectl get gatewayclass)
   listeners:
@@ -14,6 +16,18 @@ spec:
       protocol: HTTP
       # Must equal the Traefik "web" entrypoint port.
       port: 8000
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: websecure
+      protocol: HTTPS
+      # Must equal the Traefik "websecure" entrypoint port.
+      port: 8443
+      hostname: example-web-app-gateway.k3d.localhost   # Required by cert-manager
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: example-web-app-gateway-tls   # Created and renewed by cert-manager
       allowedRoutes:
         namespaces:
           from: Same

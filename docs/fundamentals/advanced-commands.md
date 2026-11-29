@@ -6,7 +6,7 @@ $CR container ls --format "table {{.ID}}\t{{.Names}}"
 $CR container ls --format "table {{.ID}}\t{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Size}}"
 ```
 > [!TIP]  
-> For `docker` it is possible to overwrite the default list output:
+> For `docker` it is possible to override the default list output in `~/.docker/config.json`:
 > ```json
 > {
 >   "psFormat": "table {{.ID}}\\t{{.Image}}\\t{{.Status}}\\t{{.Names}}"
@@ -42,6 +42,7 @@ $CR container inspect $($CR container ls --filter name=webserver --quiet) --form
 - `range`: Iterate over an array -> Env array under config
 - `println .`: Print each item in the range
 - `end`: Closes range
+
 Sometimes `printenv` and `printenv <var>` are also available:
 ```sh
 $CR exec $($CR container ls --filter status=running --filter name=webserver --quiet) printenv

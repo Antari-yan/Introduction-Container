@@ -1,4 +1,4 @@
-# Non-confidential configuration for the web app, injected as environment variables.
+# Non-confidential configuration for the web app, mounted as files.
 ---
 apiVersion: v1
 kind: ConfigMap

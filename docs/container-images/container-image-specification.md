@@ -3,7 +3,7 @@ The `Open Container Initiative (OCI)` defined open standards for Container Image
 
 Key points:
   - An OCI image is essentially a `tar archive` of a root filesystem plus a `manifest` describing how to run it
-  - Images usually consists of:
+  - Images usually consist of:
     - `Metadata`:
       - entrypoint
       - variables
@@ -15,8 +15,8 @@ Key points:
     - `Manifests`:
       - Contain which layers make up the image
       - Multiple manifests can be contained within an image, each specifying e.g.:
-        - For what `architecture` the image has been build for (amd64, arm64, ...)
-        - For what `OS` the image has been build for (linux, windows, ...)
+        - For what `architecture` the image has been built for (amd64, arm64, ...)
+        - For what `OS` the image has been built for (linux, windows, ...)
 
 > [!IMPORTANT]  
 > All layers are part of the final image,  

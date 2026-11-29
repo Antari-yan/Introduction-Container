@@ -1,2 +1,2 @@
-gunicorn~=26.0
-valkey~=6.1
+gunicorn~=27.0
+valkey~=6.2

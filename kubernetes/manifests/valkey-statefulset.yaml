@@ -21,7 +21,6 @@ spec:
       containers:
         - name: valkey
           image: docker.io/valkey/valkey:8-alpine
-          command: ["valkey-server"]
           args:
             - "--requirepass"
             - "$(VALKEY_PASSWORD)"   # k8s substitutes the env var below
@@ -40,23 +39,31 @@ spec:
           livenessProbe:
             tcpSocket:  # A plain port check doesn't need credentials
               port: 6379
+          readinessProbe:
+            exec:
+              # Only ready once valkey answers commands (not while loading the dataset from disk)
+              command:
+                - sh
+                - -c
+                - '[ "$(valkey-cli -a "$VALKEY_PASSWORD" --no-auth-warning ping)" = PONG ]'
+            periodSeconds: 5
           volumeMounts:
             - name: data
               mountPath: /data
           securityContext:
+            runAsUser: 999    # The image's "valkey" user
+            runAsGroup: 1000
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             capabilities:
               drop:
                 - ALL
-              add:
-                - SETUID
-                - SETGID
   volumeClaimTemplates: # Each replica gets its own PersistentVolumeClaim
     - metadata:
         name: data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: local-path
+        storageClassName: local-path  # If undefined the StorageClass with the annotation "storageclass.kubernetes.io/is-default-class: 'true'" is used
         resources:
           requests:
             storage: 128Mi

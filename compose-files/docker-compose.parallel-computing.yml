@@ -23,7 +23,7 @@ services:
         limits:
           cpus: "0.34"     # Per replica; 3 x 0.34 ~= 1 CPU total
           memory: 128M     # Per replica; 3 x 128M ~= 384 MB total
-    # gpus: all   # Swarm mode: enable to mount all availabe GPUs on a host
+    # gpus: all   # Swarm mode: enable to mount all available GPUs on a host
 
 networks:
   mpi:

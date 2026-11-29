@@ -1,5 +1,5 @@
 # Get DockerHub pull rate limit
-This is how to retreive the poull rate limit for DockerHub (requires curl, grep and optionally jq):
+This is how to retrieve the pull rate limit for DockerHub (requires curl, grep and optionally jq):
 
 Get a token without authentication:
 ```sh
@@ -26,7 +26,7 @@ TOKEN=$(curl -s --user 'username:password' "https://auth.docker.io/token?service
 ```
 ```sh
 # With wget:
-TOKEN=$(curl -s --user 'username:password' "https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull" | awk -F'"' '/token/ {print $4}')
+TOKEN=$(wget -qO- --auth-no-challenge --user='username' --password='password' "https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull" | awk -F'"' '/token/ {print $4}')
 ```
 
 Get rate limit:

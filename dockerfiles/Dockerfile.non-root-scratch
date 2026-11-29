@@ -1,4 +1,5 @@
 FROM golang:1-alpine AS builder
+LABEL stage=builder
 
 # Set working directory
 WORKDIR /app
@@ -22,7 +23,7 @@ func main() {
 }
 EOF
 
-# Build statically linked binary for Alpine
+# Build statically linked binary for scratch
 RUN CGO_ENABLED=0 GOOS=linux go build -o webapp main.go
 
 

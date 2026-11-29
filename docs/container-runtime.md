@@ -1,5 +1,5 @@
 # Container Runtime
-Under the hood, containers are made possible by `container runtimes`, which is specified by the OCI [here](https://github.com/opencontainers/runtime-spec).
+Under the hood, containers are made possible by `container runtimes`, which are specified by the OCI [here](https://github.com/opencontainers/runtime-spec).
 These are the low-level components responsible for creating and running containers on the host operating system.
 
 Most commonly used are:
@@ -38,12 +38,12 @@ How it fits together:
 - Provides a CLI (docker) and relies on a daemon process (`dockerd`) that runs in the background to manage containers.
 - Widely adopted in industry; most tutorials and documentation still use Docker commands.
 - Strong ecosystem: Docker Hub (public image registry), Docker Compose (multi-container applications).
-- The Docker Engine, is a client-server application that includes:
+- The Docker Engine is a client-server application that includes:
   - Docker Daemon (`dockerd`): Runs in the background and manages Docker objects like containers, images, networks, and volumes.
     It listens for Docker API requests and is responsible for building, running, and distributing Docker containers.
   - Docker Client (`docker`): A command-line interface (CLI) tool that allows users to interact with the Docker Daemon.
     When you type commands like docker run or docker build, the client sends these commands to the Docker Daemon, which then carries them out.
-  - `Containerd`
+  - `containerd`
   - `runc`
   - Networking Components: Docker installs components to set up and manage container networks.
     This includes the Docker network bridge (docker0) and tools for setting up networking options like overlay networks for multi-host container networking.
@@ -60,7 +60,8 @@ Cons
   - Orchestration tool (Swarm) is minimally maintained compared to Kubernetes.
 
 > [!IMPORTANT]  
-> Anything like `Images`, `Container`, `Volumes`, etc. are stored locally in `/var/lib/docker`.
+> Anything like `Images`, `Container`, `Volumes`, etc. are stored locally in `/var/lib/docker`.  
+> With the `containerd` image store (default for new installations since Docker Engine v29), images and container snapshots are stored in `/var/lib/containerd`.
 
 
 ## Podman
@@ -68,7 +69,7 @@ Cons
 - Daemonless architecture: Podman does not rely on a background service.
 - Supports rootless mode, allowing containers to run without administrator privileges - a significant security improvement.
 - Integrates tightly with systemd, the init system used by most modern Linux distributions, making it suitable for managing long-running services.
-- Uses the concept of `pods` like kubernetes
+- Uses the concept of `pods` like Kubernetes
   - A `pod` is a group of one or more containers, with shared storage and network resources, and a specification for how to run the containers.
 
 Pros
@@ -81,5 +82,5 @@ Cons
   - Less common in tutorials and examples compared to Docker.
 
 > [!IMPORTANT]  
-> Anything like `Images`, `Container`, `Volumes`, etc. are stored locally in `~/.local/share/containers`.  
+> Anything like `Images`, `Container`, `Volumes`, etc. are stored locally in `~/.local/share/containers` (rootless) or `/var/lib/containers` (rootful).  
 > Configuration can also be located in `/etc/containers/`.

@@ -34,6 +34,6 @@ Here is an example to use [crun](https://github.com/containers/crun/):
     podman run --runtime /usr/bin/runc --rm --memory 3M alpine echo it works
     ```
 
-details can be found here:
+Details can be found here:
   - [Docker Engine alternative container runtimes](https://docs.docker.com/engine/daemon/alternative-runtimes/)
   - [Docker Compose runtime specification](https://docs.docker.com/reference/compose-file/services/#runtime)

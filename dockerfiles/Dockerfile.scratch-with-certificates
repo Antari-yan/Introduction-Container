@@ -1,11 +1,11 @@
-FROM alpine AS builder
+FROM alpine:3 AS builder
 LABEL stage=builder
 
-RUN apk add ca-certificates
+RUN apk add --no-cache ca-certificates
 
 
 FROM scratch
-COPY --from=builder /etc/ssl/certs/ca-certificates.crt /usr/lib/ssl/certs
-CMD ["/<binary"]
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+CMD ["/<binary>"]
 
 # Adding the ca-certificates is important if the binary makes outgoing HTTPS connections

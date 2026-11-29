@@ -1,4 +1,4 @@
-FROM python:3.13-alpine
+FROM python:3.15-alpine
 
 RUN addgroup -S webgroup && adduser -S webuser -G webgroup
 

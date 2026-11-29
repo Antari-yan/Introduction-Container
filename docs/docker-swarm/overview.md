@@ -6,10 +6,10 @@ Running containers with `Podman` or `Docker` is fine for local development, but 
   - Configuration & secrets management - distributing configuration and credentials
   - Rolling updates & rollbacks - upgrading without downtime.
 
-To achive this Docker's built-in orchestrator `Docker Swarm` can be used:
+To achieve this Docker's built-in orchestrator `Docker Swarm` can be used:
   - Cluster setup: A Swarm is initialized with `docker swarm init`, then other nodes join as managers or workers.
   - Deployment: Applications are deployed with `docker stack deploy -c docker-compose.yml myapp`.
-  - Scaling: Each service can be scaled dynamically (`docker service scale myservice=5`), but these changes don't persist if a stack iss stopped and restarted.
+  - Scaling: Each service can be scaled dynamically (`docker service scale myservice=5`), but these changes don't persist if a stack is stopped and restarted.
   - Networking: Uses overlay networks that span all nodes; services are reachable by DNS names.
   - State management: `Swarm managers` maintain desired state, automatically reconciling failed tasks.
   - Replicas of a `service` are called `tasks`
@@ -28,6 +28,6 @@ To only see the running `tasks`:
 docker stack ps <stack-name> --format "table {{.ID}}\t{{.Name}}\t{{.CurrentState}}\t{{.Node}}" --filter "desired-state=running"
 ```
 
-> [!Important]  
+> [!IMPORTANT]  
 > Docker Swarm doesn't automatically read `.env` files, a workaround is to load that file beforehand so that it gets passed into the deployment:  
-> `export $(grep -v '^#' .env | xargs) > /dev/null 2>&1; docker stack deploy <stack-name> && unset $(grep -v '^#' .env | sed -E 's/(.*)=.*/\1/' | xargs)`
+> `export $(grep -v '^#' .env | xargs) > /dev/null 2>&1; docker stack deploy -c <compose-file> <stack-name> && unset $(grep -v '^#' .env | sed -E 's/(.*)=.*/\1/' | xargs)`

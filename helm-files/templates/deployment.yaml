@@ -4,9 +4,10 @@ metadata:
   name: {{ .Release.Name }}
   labels:
     app: {{ .Values.service.name }}
+    helm.sh/chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
 spec:
   replicas: {{ .Values.replicaCount }}
-  selector:
+  selector:   # Immutable, can't be updated once deployed
     matchLabels:
       app: {{ .Values.service.name }}
   template:

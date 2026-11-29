@@ -1,6 +1,6 @@
 # Storage
 A `PersistentVolumeClaim` (PVC) requests storage without caring where it comes from.  
-A `StorageClass` provisions a matching `PersistentVolume` (PV) automatically, in `k3s` the [local-path](https://github.com/rancher/local-path-provisioner) provisioner is available by default.  
+A `StorageClass` provisions a matching `PersistentVolume` (PV) automatically, in `k3d` the [local-path](https://github.com/rancher/local-path-provisioner) provisioner is available by default.  
 
 The valkey example runs as a `StatefulSet` ([valkey-statefulset.yaml](../../kubernetes/manifests/valkey-statefulset.yaml)) with a `volumeClaimTemplate`, so each replica gets its own PVC and persists its data to it:
 ```sh
@@ -10,7 +10,7 @@ kubectl get pv
 
 The data survives a restart of the `pod`:
 ```sh
-# Create an entry in valkey, delete the pod than get the entry
+# Create an entry in valkey, delete the pod, then get the entry
 kubectl exec valkey-0 -- sh -c 'valkey-cli -a "$VALKEY_PASSWORD" --no-auth-warning set demo persisted >/dev/null'
 kubectl delete pod valkey-0
 kubectl wait --for=condition=ready pod valkey-0 --timeout=60s
@@ -20,7 +20,14 @@ kubectl exec valkey-0 -- sh -c 'valkey-cli -a "$VALKEY_PASSWORD" --no-auth-warni
 > [!IMPORTANT]  
 > The `local-path` provisioner stores data on a single node, just like a `named volume` in [Docker Swarm](../docker-swarm/docker-swarm-data-persistence.md).  
 > If a `pod` is rescheduled to a different node the data does not follow.  
-> For multi-node persistence use network storage (`NFS`, `S3`) or a cluster-aware `StorageClass` (e.g. [Longhorn](https://longhorn.io)).
+> For multi-node persistence use network storage (`NFS`, `S3`) or a cluster-aware `StorageClass` (e.g. [Longhorn](https://github.com/longhorn/longhorn)).
+
+As long as the pod exists, the volume can't be deleted.  
+This works because of `metadata.finalizers`:
+```sh
+kubectl get pvc data-valkey-0 -o jsonpath='{.metadata.finalizers}'
+```
+When deleting a PVC that is in use, it only gets a `deletionTimestamp` and stays in the state `Terminating` until the pod using it is removed.
 
 ### Container Storage Interface (CSI)
 The `Container Storage Interface (CSI)` is the standard that lets storage backends plug into Kubernetes.  
@@ -30,9 +37,32 @@ A CSI driver runs as `pods` in the cluster and consists of:
   - a `node plugin` (a `DaemonSet`) that mounts the volumes on each node
   - it registers a provisioner name (e.g. `nfs.csi.k8s.io`) that a `StorageClass` then references
 
-The `local-path` provisioner above is one such driver, real backends use their own, e.g.:
+Some provisioners are:
+  - cross-node `ReadWriteMany`: [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs), [Rook/Ceph](https://github.com/rook/rook), [Longhorn](https://github.com/longhorn/longhorn)
   - cloud block storage: `ebs.csi.aws.com`, `pd.csi.storage.gke.io`, `disk.csi.azure.com`
-  - cross-node `ReadWriteMany`: [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs), [Rook/Ceph](https://rook.io), [Longhorn](https://longhorn.io)
+
+To get where the `local-path` provisioner stores the data locally:
+```sh
+# Get the path in the PV
+PVC=data-valkey-0
+PV=$(kubectl get pvc "$PVC" -o jsonpath='{.spec.volumeName}')
+PV_PATH=$(kubectl get pv "$PV" -o jsonpath='{.spec.hostPath.path}{.spec.local.path}')
+
+# Get the node where the PV is mounted
+NODE=$(kubectl get pv "$PV" -o jsonpath='{.spec.nodeAffinity.required.nodeSelectorTerms[0].matchExpressions[0].values[0]}')
+
+# Get the local mount path of the node
+HOST_PATH=$($CR inspect "$NODE" --format '{{range .Mounts}}{{.Destination}} {{.Source}}{{println}}{{end}}'  | awk -v p="$PV_PATH" 'NF && index(p, $1"/") == 1 {print $2 substr(p, length($1) + 1)}')
+
+# Show the local volume content
+sudo ls -al "$HOST_PATH"
+
+# Show the pod mounted PV content
+kubectl exec valkey-0 -- ls -al /data
+
+# Show the volume on the node
+kubectl debug --profile=general node/"$NODE" -it --image=busybox -- ls -al "/host$PV_PATH"
+```
 
 As an example the [NFS CSI driver](https://github.com/kubernetes-csi/csi-driver-nfs) solves the multi-node limitation,
 because an NFS share can be mounted by `pods` on any node (`ReadWriteMany`).  
@@ -52,13 +82,15 @@ metadata:
   name: nfs-csi
 provisioner: nfs.csi.k8s.io
 parameters:
+  mountPermissions: '0'   # let the pods handle the permissions
   server: <nfs-server-ip>
   share: <path-to-nfs-share>
-reclaimPolicy: Delete
+  subDir: ${pvc.metadata.namespace}-${pvc.metadata.name}  # Optional: Use a persistent name for each PV
+  onDelete: delete
+reclaimPolicy: Retain   # Together with "onDelete: delete" retains the volume when the PVC is deleted and deleting the volume keeps the dir on the NFS
 volumeBindingMode: Immediate
 mountOptions:
-  - hard
-  - nfsvers=4.1
+  - nfsvers=4.2
 ```
 
 A `PVC` then provisions a volume dynamically by just naming the class, no manual `PV` needed:
@@ -79,3 +111,6 @@ spec:
 > [!NOTE]  
 > The NFS driver only connects to an existing NFS server, it does not run one.  
 > The nodes need an NFS client (e.g. `nfs-common`) installed and network access to the server.
+
+> [!IMPORTANT]  
+> Not all containers work properly with how NFS handles connections and file access.

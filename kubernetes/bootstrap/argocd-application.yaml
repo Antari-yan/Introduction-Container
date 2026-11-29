@@ -1,4 +1,4 @@
-# An Argo CD Application for deploying application manifests from Git and keeps them synchronized.
+# An Argo CD Application for deploying application manifests from Git and keeping them synchronized.
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application

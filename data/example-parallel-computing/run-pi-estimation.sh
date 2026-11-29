@@ -6,7 +6,7 @@
 #
 # Usage (inside a node): run-pi-estimation.sh [STEPS]
 #   MPI_IFACE        network interface MPI uses for TCP  (default eth0)
-#   OMP_NUM_THREADS  OpenMP threads per rank             (default 2)
+#   OMP_NUM_THREADS  OpenMP threads per rank             (default detected CPU count)
 set -e
 
 service=mpi-nodes
@@ -32,15 +32,15 @@ available_cpus() {
     fi
     if [ -n "$_quota" ] && [ "$_quota" != "max" ] && [ "$_quota" -gt 0 ] 2>/dev/null; then
         # Round down to whole CPUs, but not less than one
-        _n=$(( _quota / _period ))       
+        _n=$(( _quota / _period ))
         [ "$_n" -lt 1 ] && _n=1
         echo "$_n"
     else
         nproc
     fi
 }
- 
-# Autodeted the amount of available CPUs and set the same amount of threads.
+
+# Autodetect the number of available CPUs and set the same amount of threads.
 threads=${OMP_NUM_THREADS:-$(available_cpus)}
 
 # '-np' equals the node count and mapping is by node, so this places exactly one rank per node.

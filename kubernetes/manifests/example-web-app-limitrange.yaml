@@ -1,4 +1,4 @@
-# Default resource limitations for each container in the namepspace
+# Default resource limitations for each container in the namespace
 # Containers that omit requests/limits get these default values, values above max are rejected.
 ---
 apiVersion: v1

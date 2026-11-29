@@ -26,7 +26,7 @@ $CR run \
 > [!NOTE]  
 > While `self-signed certificates` are fine for internal and development setups,
 > in production setups proper valid certificates should be used.  
-> One of the most well-known certificate provider would be [Let's Encrypt](https://letsencrypt.org/).
+> One of the most well-known certificate providers would be [Let's Encrypt](https://letsencrypt.org/).
 
 Add the certificate to trust store:
   - Podman:

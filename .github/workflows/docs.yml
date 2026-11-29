@@ -29,7 +29,7 @@ jobs:
           python-version: "3.x"
       - name: Install MkDocs Material
         run: pip install "mkdocs-material~=9.7"
-      # Render Markdown docs for MkDocs (alerts, blank lines, source links)
+      # Render Markdown docs for MkDocs (list indentation, alerts, blank lines, source links)
       - name: Render docs for MkDocs
         run: >
           python3 .github/render_docs.py

@@ -5,11 +5,13 @@ import urllib.request
 
 from valkey import Valkey
 
-# Allow configuration overwrite via environment variables
+# Allow configuration override via environment variables
 GREETING = os.environ.get('GREETING', 'Hello from Docker')
 VALKEY_HOST = os.environ.get('VALKEY_HOST', 'valkey')
 VALKEY_PORT = int(os.environ.get('VALKEY_PORT', '6379'))
 VALKEY_PASSWORD = os.environ.get('VALKEY_PASSWORD') or None
+# Directory with config files (e.g. a mounted ConfigMap), each file name is a config key
+CONFIG_DIR = os.environ.get('CONFIG_DIR', '/etc/example-web-app/conf.d')
 
 valkey = Valkey(host=VALKEY_HOST, port=VALKEY_PORT, password=VALKEY_PASSWORD, db=0)
 
@@ -20,6 +22,15 @@ def respond(start_response, status, body, content_type='text/plain'):
     data = body.encode('utf-8')
     start_response(status, [('Content-Type', content_type), ('Content-Length', str(len(data)))])
     return [data]
+
+
+def read_greeting():
+    # Re-read on every request, so changes to the mounted file apply without a restart
+    try:
+        with open(os.path.join(CONFIG_DIR, 'GREETING')) as file:
+            return file.read().strip()
+    except FileNotFoundError:
+        return GREETING
 
 
 def list_pods():
@@ -59,16 +70,17 @@ def app(environ, start_response):
             return respond(start_response, '500 Internal Server Error', f'could not list pods: {error}\n')
         return respond(start_response, '200 OK', ''.join(f'{name}\n' for name in pods))
 
-    # Main page: counts visits in valkey and shows the configed greeting.
+    # Main page: counts visits in valkey and shows the configured greeting.
     if path == '/':
         try:
             count = valkey.incr('hits')
         except Exception:
             return respond(start_response, '503 Service Unavailable', 'valkey unavailable\n')
+        greeting = read_greeting()
         body = (
             '<!doctype html>\n'
-            f'<title>{GREETING}</title>\n'
-            f'<h1>{GREETING}</h1>\n'
+            f'<title>{greeting}</title>\n'
+            f'<h1>{greeting}</h1>\n'
             f'<p>This page has been viewed {count} times.</p>\n'
         )
         return respond(start_response, '200 OK', body, 'text/html')

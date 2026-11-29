@@ -8,8 +8,8 @@ Phrases like `It works on my machine` weren't always just jokes and running mult
 runtime environments (e.g., two applications requiring different versions of Python or Java).  
 Slight differences in operating system, dependencies, or configurations could lead to inconsistent or non-reproducible results.
 
-While virtual machines (VMs) are great to isolate environments they come with at a cost: each VM requires its own operating system, making them large and slow to boot.
-Running many VMs wastes system resources and complicate scaling.
+While virtual machines (VMs) are great to isolate environments they come at a cost: each VM requires its own operating system, making them large and slow to boot.
+Running many VMs wastes system resources and complicates scaling.
 
 
 ## Virtual Machines vs. Containers
@@ -21,12 +21,12 @@ Running many VMs wastes system resources and complicate scaling.
   - While scaling is possible, setting up a whole VM usually takes at least a couple of minutes.
 - Containers:
   - Share the host operating system kernel but isolate processes, filesystems, and networking.
-    - The main reason why sharing the kernel can be shared, is because of it's highly stable APIs with good backwards compatibility
+    - The kernel can be shared because of its highly stable APIs with good backwards compatibility
   - They are lightweight, often just a few megabytes or less.
   - Containers can start in seconds or less, because the host kernel is already available.
   - Simple at scaling up and down.
-  - Can run basically anywhere - on a laptop, a server, the cloud or on a RaspberryPi.
-  - Container don't have `systemd` (the Linux system and service manager)
+  - Can run basically anywhere - on a laptop, a server, the cloud or on a Raspberry Pi.
+  - Containers don't have `systemd` (the Linux system and service manager)
     - Because often the privileges are missing
     - `systemd` expects full control of `PID 1` and `cgroups`, but containers use `PID 1` by default
     - This makes it non-trivial to run `systemd` inside of a container
@@ -62,7 +62,7 @@ giving the impression of a separate machine with its own processes, network inte
 - Prior to Docker, Linux had features like cgroups and namespaces that enabled containers, but they were difficult to use.  
   Docker wrapped these capabilities in a simple developer-friendly interface.
 - Docker's key innovation was the `Docker Image` and `Dockerfile`, which streamlined the process of defining environments and distributing them via `Docker Hub`.
-- 2019 `Docker, Inc.` sold its enterprise business to `Mirantis`
+- In 2019, `Docker, Inc.` sold its enterprise business to `Mirantis`
 - Today, Docker still exists as the developer-facing tool, but its role in orchestration has been eclipsed by Kubernetes.
 - Uses the moby project as the upstream for the Docker Product: https://github.com/moby/moby
   - Moby is an open-source project created by Docker, containing:
@@ -89,7 +89,7 @@ giving the impression of a separate machine with its own processes, network inte
   - Strong community support
 - Kubernetes effectively replaced Docker Swarm in most serious production environments.
 - The smallest manageable unit in Kubernetes is a `pod`, which is a group of one or more container
-  (checkout [Sharing namespaces between Containers](fundamentals/sharing-namespaces-between-containers.md) for how `pods` work).
+  (check out [Sharing namespaces between Containers](fundamentals/sharing-namespaces-between-containers.md) for how `pods` work).
 
 ### The Open Container Initiative (OCI)
 - In 2015, with multiple runtimes and image formats emerging, the industry needed standardization.
@@ -108,11 +108,11 @@ giving the impression of a separate machine with its own processes, network inte
 - Also uses the concept of `pods` like Kubernetes
 
 ### Windows and Apple
-Both Windows and Apple have developed their own approaches for container and container runtime.
+Both Windows and Apple have developed their own approaches for containers and container runtimes.
 
-There is [Windows Containers](https://github.com/microsoft/Windows-Containers), which are basically Windows based container, instead of Linux based.  
-So far they one work with Azure and on Windows hosts.
+There is [Windows Containers](https://github.com/microsoft/Windows-Containers), which are basically Windows based containers, instead of Linux based.  
+So far they only work with Azure and on Windows hosts.
 
-Apple has [container](https://github.com/apple/container), which is basically their own version of a container runtime for Mac, that uses virtual machines to run container.
+Apple has [container](https://github.com/apple/container), which is basically their own version of a container runtime for Mac, that uses virtual machines to run containers.
 
 This repo won't go into detail of either, because they are more like niche products with highly specific restrictions to use them.

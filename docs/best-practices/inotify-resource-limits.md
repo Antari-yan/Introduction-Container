@@ -1,6 +1,6 @@
 # inotify resource limits
 The `"too many open files"` error can also be caused by exhausting `inotify` resources.
-This is especially common when running logging and metrics collection container
+This is especially common when running logging and metrics collection containers
 (e.g. Prometheus node-exporter, Filebeat, Loki promtail, etc.).
 
 Check the current limits:
@@ -11,14 +11,14 @@ cat /proc/sys/fs/inotify/max_user_instances
 
 Temporarily increase the limits (resets on reboot):
 ```sh
-sudo sysctl fs.inotify.max_user_watches=524288
-sudo sysctl fs.inotify.max_user_instances=1024
+sudo sysctl -n -w fs.inotify.max_user_watches=524288
+sudo sysctl -n -w fs.inotify.max_user_instances=1024
 ```
 
-To make the change persistent by creating a file `/etc/sysctl.d/99-inotify-limits.conf`:
-```ini
-fs.inotify.max_user_watches = 524288
-fs.inotify.max_user_instances = 1024
+To make the change persistent:
+```sh
+echo "fs.inotify.max_user_watches = 524288" | sudo tee "/etc/sysctl.d/99-inotify-user-watches-limits.conf"
+echo "fs.inotify.max_user_instances = 1024" | sudo tee "/etc/sysctl.d/99-inotify-user-instances-limits.conf"
 ```
 
 To find which processes are consuming inotify watches:
@@ -34,7 +34,7 @@ sudo find /proc/*/fdinfo -type f -exec grep -H inotify {} + 2>/dev/null \
     done
 ```
 
-> [!WARNING]
+> [!WARNING]  
 > These numbers only reflect the `current` steady state.
 > During a rolling deployment, new containers start before old ones are removed,
 > which can temporarily double the watcher count.  

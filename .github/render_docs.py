@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render Markdown docs into MkDocs Markdown.
 
+  * Re-indents nested lists (2 spaces per level on GitHub) to the 4 spaces per level python-markdown requires
   * Converts GitHub alerts (``> [!NOTE]``) to MkDocs admonitions
   * Inserts a blank line before lists/tables ( required by python-markdown)
   * Turns links to repo files outside ``docs/`` into GitHub URLs:
@@ -23,6 +24,7 @@ FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6})(?:\s+(.*?))?\s*$")
 ALERT_RE = re.compile(r"^(\s*)>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$", re.IGNORECASE)
 LIST_ITEM_RE = re.compile(r"^\s*([-*+]|\d+\.)\s")
+LIST_MARKER_RE = re.compile(r"^( *)([-*+]|\d+\.)( +)")
 TABLE_ROW_RE = re.compile(r"^\s*\|.*\|\s*$")
 LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(\s*(<[^>]*>|[^)\s]+)((?:\s+\"[^\"]*\")?)\s*\)")
 
@@ -85,9 +87,72 @@ def convert_alerts(lines: list[str]) -> list[str]:
     return out
 
 
+def _shift(line: str, delta: int) -> str:
+    """Add (or remove up to) ``delta`` leading spaces."""
+    if delta >= 0:
+        return " " * delta + line if line.strip() else line
+    stripped = line.lstrip(" ")
+    keep = max(0, len(line) - len(stripped) + delta)
+    return " " * keep + stripped
+
+
+def normalize_list_indent(lines: list[str]) -> list[str]:
+    """Re-indent nested lists for python-markdown.
+
+    GitHub nests a list item relative to its parent's content (2 spaces per level),
+    python-markdown only by multiples of 4 spaces (level = indent // 4).
+    List items are moved to 4 spaces per level, their continuation lines and
+    fenced blocks are moved along with them. Blockquotes (alerts) are left as is.
+    """
+    out: list[str] = []
+    stack: list[int] = []         # source indents of the open list levels
+    base = 0                      # indent of the top-level items (0-3 spaces are kept)
+    src_col = dst_col = 0         # content column of the current item (source / target)
+    fence: tuple[str, int, int] | None = None  # (char, length, shift) of an open fenced block
+    for line in lines:
+        if fence is not None:
+            out.append(_shift(line, fence[2]))
+            fm = FENCE_RE.match(line)
+            if fm and fm.group(2)[0] == fence[0] and len(fm.group(2)) >= fence[1] and fm.group(3).strip() == "":
+                fence = None
+            continue
+        stripped = line.lstrip(" ")
+        indent = len(line) - len(stripped)
+        if not stripped:
+            out.append(line)
+            continue
+        lm = LIST_MARKER_RE.match(line)
+        if lm and not stripped.startswith(">"):
+            if not stack:
+                base = indent
+            while stack and stack[-1] > indent:
+                stack.pop()
+            if not stack or stack[-1] < indent:
+                stack.append(indent)
+            depth = len(stack) - 1
+            out.append(" " * (base if depth == 0 else 4 * depth) + stripped)
+            src_col = indent + len(lm.group(2)) + len(lm.group(3))
+            dst_col = 4 * (depth + 1)
+            continue
+        fm = FENCE_RE.match(line)
+        if stack and indent > 0:
+            # Continuation line (or fenced block) of the current item
+            new_indent = dst_col + max(0, indent - src_col)
+            if fm:
+                fence = (fm.group(2)[0], len(fm.group(2)), new_indent - indent)
+            out.append(" " * new_indent + stripped)
+            continue
+        stack = []
+        if fm:
+            fence = (fm.group(2)[0], len(fm.group(2)), 0)
+        out.append(line)
+    return out
+
+
 def normalize_blank_lines(lines: list[str]) -> list[str]:
     out: list[str] = []
     in_code = False
+    in_list = False  # inside a list item, including its indented continuation lines
     for line in lines:
         is_fence = bool(FENCE_RE.match(line))
         if not in_code and not is_fence:
@@ -98,10 +163,14 @@ def normalize_blank_lines(lines: list[str]) -> list[str]:
                 prev_blank = prev.strip() == ""
                 hm = HEADING_RE.match(prev)
                 prev_heading = bool(hm and hm.group(2) is not None)
-                same_list = starts_list and bool(LIST_ITEM_RE.match(prev))
+                same_list = starts_list and (bool(LIST_ITEM_RE.match(prev)) or (in_list and prev.startswith(" ")))
                 same_table = starts_table and bool(TABLE_ROW_RE.match(prev))
                 if prev and not prev_blank and not prev_heading and not same_list and not same_table:
                     out.append("")
+            if starts_list:
+                in_list = True
+            elif not line.strip() or not line.startswith(" "):
+                in_list = False
         out.append(line)
         if is_fence:
             in_code = not in_code
@@ -161,6 +230,7 @@ def main(argv: list[str]) -> int:
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, args.root).replace(os.sep, "/")
             lines = open(path, encoding="utf-8").read().split("\n")
+            lines = normalize_list_indent(lines)
             lines = convert_alerts(lines)
             lines = normalize_blank_lines(lines)
             body = rewrite_links("\n".join(lines), rel, args.docs, args.root, args.repo_url, args.repo_branch)
