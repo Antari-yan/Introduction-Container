@@ -1,0 +1,45 @@
+name: Dockerfiles - lint
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "**/Dockerfile*"
+      - ".hadolint.yaml"
+      - ".github/workflows/dockerfiles-lint.yml"
+  pull_request:
+    paths:
+      - "**/Dockerfile*"
+      - ".hadolint.yaml"
+      - ".github/workflows/dockerfiles-lint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hadolint:
+    name: hadolint
+    runs-on: ubuntu-latest
+    env:
+      HADOLINT_VERSION: v2.15.1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install hadolint
+        run: |
+          curl -fsSL -o hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          sudo install -m 0755 hadolint /usr/local/bin/hadolint
+          hadolint --version
+
+      # The ignored rules and failure threshold are defined in .hadolint.yaml
+      - name: Lint all Dockerfiles
+        run: |
+          FAILED=0
+          while IFS= read -r -d '' file; do
+            echo "hadolint: $file"
+            hadolint "$file" || { echo "FAIL: $file"; FAILED=1; }
+          done < <(find . -path ./.git -prune -o -type f -name "Dockerfile*" -print0 | sort -z)
+          exit $FAILED

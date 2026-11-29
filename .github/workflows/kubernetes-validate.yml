@@ -1,0 +1,56 @@
+name: Kubernetes - validate manifests & Helm chart
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "kubernetes/**"
+      - "helm-files/**"
+      - ".github/workflows/kubernetes-validate.yml"
+  pull_request:
+    paths:
+      - "kubernetes/**"
+      - "helm-files/**"
+      - ".github/workflows/kubernetes-validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: kubeconform + helm lint
+    runs-on: ubuntu-latest
+    env:
+      KUBECONFORM_VERSION: v0.8.0
+      HELM_VERSION: v4.3.2
+      # Schemas for the CRDs (Gateway API, cert-manager, Argo CD, MPI Operator, k3s HelmChartConfig)
+      CRD_SCHEMAS: "https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install kubeconform and Helm
+        run: |
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | sudo tar xz -C /usr/local/bin kubeconform
+          curl -fsSL "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
+            | sudo tar xz -C /usr/local/bin --strip-components=1 linux-amd64/helm
+          kubeconform -v
+          helm version
+
+      # The k3d config is not a Kubernetes object and is skipped
+      - name: Validate manifests
+        run: >
+          kubeconform -strict -summary -output text
+          -schema-location default
+          -schema-location "$CRD_SCHEMAS"
+          -ignore-filename-pattern 'k3d-config\.yaml$'
+          kubernetes/
+
+      - name: Lint Helm chart
+        run: helm lint ./helm-files
+
+      - name: Validate rendered Helm chart
+        run: helm template webserver ./helm-files | kubeconform -strict -summary -output text -

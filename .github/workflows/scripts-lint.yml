@@ -5,16 +5,18 @@ on:
     branches: ["main"]
     paths:
       - "scripts/**"
+      - "data/**/*.sh"
       - ".github/workflows/scripts-lint.yml"
   pull_request:
     paths:
       - "scripts/**"
+      - "data/**/*.sh"
       - ".github/workflows/scripts-lint.yml"
   workflow_dispatch:
 
 jobs:
   shellcheck:
-    name: ShellCheck + bash -n
+    name: ShellCheck + syntax check
     runs-on: ubuntu-latest
 
     steps:
@@ -26,17 +28,20 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends shellcheck
 
-      # bash -n: parse-only check (catches syntax errors without executing)
-      - name: bash syntax check (bash -n)
+      # Parse-only check (catches syntax errors without executing) with the shell from the shebang
+      - name: Syntax check (bash -n / sh -n)
         run: |
           FAILED=0
           while IFS= read -r -d '' script; do
             echo "Checking syntax: $script"
-            bash -n "$script" || { echo "FAIL: $script"; FAILED=1; }
-          done < <(find scripts -name "*.bash" -o -name "*.sh" -print0)
+            case "$(head -n 1 "$script")" in
+              *bash*) bash -n "$script" || { echo "FAIL: $script"; FAILED=1; } ;;
+              *)      sh -n "$script" || { echo "FAIL: $script"; FAILED=1; } ;;
+            esac
+          done < <(find scripts data \( -name "*.bash" -o -name "*.sh" \) -print0)
           exit $FAILED
 
-      # ShellCheck: static analysis for common shell scripting pitfalls.
+      # ShellCheck: static analysis for common shell scripting pitfalls, the shell is detected from the shebang.
       # SC1091 (not following sourced files) is disabled since CI doesn't have the sourced files available.
       - name: ShellCheck static analysis
         run: |
@@ -44,15 +49,14 @@ jobs:
           while IFS= read -r -d '' script; do
             echo "ShellCheck: $script"
             shellcheck \
-              --shell=bash \
               --severity=warning \
               --exclude=SC1091 \
               "$script" || { echo "FAIL: $script"; FAILED=1; }
-          done < <(find scripts -name "*.bash" -o -name "*.sh" -print0)
+          done < <(find scripts data \( -name "*.bash" -o -name "*.sh" \) -print0)
           exit $FAILED
 
       - name: List checked scripts
         if: always()
         run: |
-          echo "Scripts in scripts/:"
-          find scripts -name "*.bash" -o -name "*.sh" | sort
+          echo "Checked scripts:"
+          find scripts data \( -name "*.bash" -o -name "*.sh" \) | sort

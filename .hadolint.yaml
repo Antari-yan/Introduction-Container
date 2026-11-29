@@ -1,0 +1,9 @@
+# Configuration for hadolint (Dockerfile linter), used by .github/workflows/dockerfiles-lint.yml
+# Infos (e.g. consecutive RUN instructions in the "don't do this" examples) are reported, but don't fail.
+failure-threshold: warning
+ignored:
+  - DL3008  # Pin versions in apt-get install
+  - DL3013  # Pin versions in pip install
+  - DL3018  # Pin versions in apk add
+
+# Under normal circumstances it is recommended to properly pin the versions of packages

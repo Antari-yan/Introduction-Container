@@ -1,0 +1,37 @@
+name: Compose files - validate
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "compose-files/**"
+      - ".github/workflows/compose-validate.yml"
+  pull_request:
+    paths:
+      - "compose-files/**"
+      - ".github/workflows/compose-validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: docker compose config
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Parses each file against the Compose specification without starting anything.
+      # Warnings (e.g. Swarm-only options) are printed, but don't fail.
+      - name: Validate all compose files
+        run: |
+          docker compose version
+          FAILED=0
+          for file in compose-files/*.yml; do
+            echo "docker compose config: $file"
+            docker compose -f "$file" config --quiet || { echo "FAIL: $file"; FAILED=1; }
+          done
+          exit $FAILED

@@ -1,0 +1,30 @@
+name: Spelling - codespell
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  codespell:
+    name: codespell
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install codespell
+        run: pip install "codespell==2.4.3"
+
+      # Checks all files, including hidden ones like .github/ (only .git is skipped)
+      - name: Check spelling
+        run: codespell --check-hidden --skip=".git"

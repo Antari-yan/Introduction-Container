@@ -1,0 +1,62 @@
+name: Docs - check rendering
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "mkdocs.yml"
+      - ".github/render_docs.py"
+      - ".github/check_docs.py"
+      - ".github/workflows/docs-check.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "mkdocs.yml"
+      - ".github/render_docs.py"
+      - ".github/check_docs.py"
+      - ".github/workflows/docs-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: MkDocs build + compare with GitHub rendering
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install MkDocs Material and markdown-it-py
+        run: pip install "mkdocs-material~=9.8" "markdown-it-py==4.3.0"
+
+      # render_docs.py edits docs/ in place, the check needs the original sources
+      - name: Keep a copy of the original sources
+        run: cp -r docs "$RUNNER_TEMP/docs-src"
+
+      # The branch name is passed via env, since PR branch names are untrusted input
+      - name: Render docs for MkDocs
+        env:
+          REPO_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: >
+          python3 .github/render_docs.py
+          --docs docs
+          --root .
+          --repo-url https://github.com/${{ github.repository }}
+          --repo-branch "$REPO_BRANCH"
+
+      - name: Build site
+        run: mkdocs build --strict
+
+      # List nesting, code blocks and text merged into list items
+      - name: Compare the site with the GitHub rendering
+        run: python3 .github/check_docs.py --src "$RUNNER_TEMP/docs-src" --site site --extra README.md

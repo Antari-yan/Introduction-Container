@@ -5,7 +5,7 @@ LABEL stage=builder
 WORKDIR /app
 
 # Write the Go program using a heredoc
-RUN cat << 'EOF' > main.go
+RUN cat <<'EOF' > main.go
 package main
 
 import (

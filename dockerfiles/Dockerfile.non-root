@@ -7,7 +7,7 @@ RUN addgroup -S webgroup && adduser -S webuser -G webgroup
 WORKDIR /app
 
 # Write the Go program using a heredoc
-RUN cat << 'EOF' > main.go
+RUN cat <<'EOF' > main.go
 package main
 
 import (
