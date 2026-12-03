@@ -20,6 +20,48 @@ kubectl run tmp --rm -it --image=busybox --restart=Never -- nslookup example-web
 kubectl run tmp --rm -it --image=busybox --restart=Never -- nslookup valkey.example-web-app.svc.cluster.local
 ```
 
+The short names work because every `pod` gets the namespace's search domains and `ndots:5` in its `/etc/resolv.conf`:
+```sh
+kubectl exec deploy/example-web-app -- cat /etc/resolv.conf
+```
+Names with fewer than 5 dots are first tried with each search domain appended, before they are resolved as-is.  
+E.g. `api.github.com` (2 dots) from a `pod` in the `example-web-app` namespace is queried as:
+  1. `api.github.com.example-web-app.svc.cluster.local`
+  2. `api.github.com.svc.cluster.local`
+  3. `api.github.com.cluster.local`
+  4. `api.github.com.<search-domain>` for each search domain from the node's `/etc/resolv.conf`
+  5. `api.github.com`
+
+Each step is an `A` and an `AAAA` query, so a single lookup can result in 8 or more queries.
+
+CoreDNS caches the answers, the maximum time in seconds is set by the `cache` plugin in its Corefile:
+```sh
+kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}' | grep cache
+```
+
+> [!TIP]  
+> For workloads with many lookups of external names, use fully qualified names with a trailing dot (`api.github.com.`)
+> or lower the `ndots` setting in the `pod` template, so external names are resolved directly, e.g.:
+> ```yaml
+> apiVersion: apps/v1
+> kind: Deployment
+> metadata:
+>   name: example-web-app
+> spec:
+>   template:
+>     spec:
+>       dnsConfig:  # Merged into the pod's /etc/resolv.conf
+>         options:
+>           - name: ndots
+>             value: "2"
+>       containers:
+>         - name: example-web-app
+>           # ...
+> ```
+
+
+
+
 ### Gateway API
 The [Gateway API](https://github.com/kubernetes-sigs/gateway-api) is the successor to `Ingress` and increasingly the preferred way to expose HTTP(S).  
 Its core resources reached `v1` (GA), but it does not deprecate `Ingress`, both will coexist for a while.
