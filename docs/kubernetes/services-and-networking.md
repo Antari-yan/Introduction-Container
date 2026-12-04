@@ -25,12 +25,12 @@ The short names work because every `pod` gets the namespace's search domains and
 kubectl exec deploy/example-web-app -- cat /etc/resolv.conf
 ```
 Names with fewer than 5 dots are first tried with each search domain appended, before they are resolved as-is.  
-E.g. `api.github.com` (2 dots) from a `pod` in the `example-web-app` namespace is queried as:
-  1. `api.github.com.example-web-app.svc.cluster.local`
-  2. `api.github.com.svc.cluster.local`
-  3. `api.github.com.cluster.local`
-  4. `api.github.com.<search-domain>` for each search domain from the node's `/etc/resolv.conf`
-  5. `api.github.com`
+E.g. `www.github.com` (2 dots) from a `pod` in the `example-web-app` namespace is queried as:
+  1. `www.github.com.example-web-app.svc.cluster.local`
+  2. `www.github.com.svc.cluster.local`
+  3. `www.github.com.cluster.local`
+  4. `www.github.com.<search-domain>` for each search domain from the node's `/etc/resolv.conf`
+  5. `www.github.com`
 
 Each step is an `A` and an `AAAA` query, so a single lookup can result in 8 or more queries.
 
@@ -40,7 +40,7 @@ kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}' | gr
 ```
 
 > [!TIP]  
-> For workloads with many lookups of external names, use fully qualified names with a trailing dot (`api.github.com.`)
+> For workloads with many lookups of external names, use fully qualified names with a trailing dot (`www.github.com.`)
 > or lower the `ndots` setting in the `pod` template, so external names are resolved directly, e.g.:
 > ```yaml
 > apiVersion: apps/v1
