@@ -15,6 +15,9 @@ The web app already has an HPA ([example-web-app-hpa.yaml](../../kubernetes/mani
 ```sh
 kubectl get hpa example-web-app
 ```
+The `TARGETS` column (e.g. `cpu: 8%/50%`) shows the average CPU utilization of all `pods` of the `Deployment`,
+measured against their CPU `requests` (not `limits`), so `25m` per `pod` equals 100%.  
+The HPA then scales to `ceil(currentReplicas * currentAverage / 50)`, e.g. 2 `pods` averaging 100% result in 4 `pods`.
 
 Verify its function by generating load and watching it scale up:
 ```sh
